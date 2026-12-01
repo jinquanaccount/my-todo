@@ -6,30 +6,32 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="AI待办" />
-  <meta name="theme-color" content="#F7F8FA" />
+  <meta name="theme-color" content="#F4F6FA" />
   <title>AI 待办管家</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <style>
     :root {
-      --bg: #F6F7F9;
+      --bg: #F4F6FA;
       --surface: #FFFFFF;
-      --surface-soft: #F0F3F8;
-      --primary: #2F66D0;
-      --primary-soft: #EAF1FD;
-      --accent: #278055;
-      --accent-soft: #E8F6EE;
-      --warn: #C67A1B;
-      --warn-soft: #FEF4E6;
-      --danger: #D14343;
-      --danger-soft: #FDEEEE;
-      --text: #1B2128;
-      --text-sub: #606A76;
-      --text-muted: #98A1AD;
-      --border: #E5E9F0;
-      --shadow-sm: 0 2px 10px rgba(27, 33, 40, 0.04);
-      --shadow-md: 0 10px 28px rgba(27, 33, 40, 0.10);
+      --surface-soft: #EEF2F8;
+      --primary: #3468DC;
+      --primary-2: #5A5CE6;
+      --primary-soft: #ECF2FE;
+      --accent: #1E8A5B;
+      --accent-soft: #E8F7F0;
+      --warn: #C47615;
+      --warn-soft: #FEF5E7;
+      --danger: #D64545;
+      --danger-soft: #FDEFEF;
+      --text: #161C24;
+      --text-sub: #5B6574;
+      --text-muted: #94A0B0;
+      --border: #E4E9F2;
+      --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.10);
       --radius: 16px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -42,7 +44,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: #ECEFF4;
+      background: #E9EEF5;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       line-height: 1.5;
@@ -57,20 +59,21 @@
       min-height: 100vh;
       margin: 0 auto;
       background: var(--bg);
-      padding-bottom: calc(36px + var(--safe-bottom));
-      box-shadow: 0 0 36px rgba(27, 33, 40, 0.06);
+      background-image: radial-gradient(ellipse 90% 210px at 50% 0%, rgba(52, 104, 220, 0.08), transparent 72%);
+      padding-bottom: calc(40px + var(--safe-bottom));
+      box-shadow: 0 0 44px rgba(15, 23, 42, 0.07);
     }
 
-    /* Header */
+    /* Sticky Glass Header */
     .header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(246, 247, 249, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 14px 16px 10px;
-      border-bottom: 1px solid var(--border);
+      background: rgba(244, 246, 250, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid rgba(228, 233, 242, 0.85);
     }
 
     .header-top {
@@ -88,10 +91,11 @@
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(52, 104, 220, 0.22);
     }
 
     .brand-title {
@@ -103,11 +107,11 @@
 
     .brand-sub {
       font-size: 11.5px;
-      color: var(--text-muted);
+      color: var(--text-sub);
       margin: 1px 0 0;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .sync-dot {
@@ -116,9 +120,10 @@
       border-radius: 50%;
       background: var(--accent);
       display: inline-block;
+      transition: opacity 0.2s;
     }
     .sync-dot.local { background: var(--warn); }
-    .sync-dot.syncing { opacity: 0.35; }
+    .sync-dot.syncing { opacity: 0.3; }
 
     .header-actions {
       display: flex;
@@ -127,46 +132,87 @@
       flex-shrink: 0;
     }
 
-    .icon-pill-btn {
+    .ai-rank-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: #FFF;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(52, 104, 220, 0.28);
+      transition: transform 0.14s, opacity 0.15s;
+    }
+    .ai-rank-btn:active { transform: scale(0.96); }
+    .ai-rank-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .icon-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-sub);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-circle-btn:active { background: var(--surface-soft); }
+
+    /* Subtle Progress Strip */
+    .progress-strip {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: #E2E8F3;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+      transition: width 0.35s ease;
+    }
+    .progress-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
       white-space: nowrap;
-      transition: all 0.15s;
+      font-variant-numeric: tabular-nums;
     }
-    .icon-pill-btn.primary-tint {
-      background: var(--primary-soft);
-      border-color: #C7D9FA;
-      color: var(--primary);
-    }
-    .icon-pill-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     /* Main Content */
     .main {
-      padding: 12px 16px 24px;
+      padding: 14px 16px 24px;
     }
 
     /* AI Command Box */
     .ai-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 11px 12px 10px;
+      border-radius: 18px;
+      padding: 12px 13px 10px;
       box-shadow: var(--shadow-sm);
       margin-bottom: 12px;
-      transition: border-color 0.16s, box-shadow 0.16s;
+      transition: border-color 0.18s, box-shadow 0.18s;
     }
     .ai-box:focus-within {
-      border-color: var(--primary);
-      box-shadow: 0 4px 18px rgba(47, 102, 208, 0.10);
+      border-color: #9EB9F5;
+      box-shadow: 0 6px 22px rgba(52, 104, 220, 0.12);
     }
 
     .ai-input {
@@ -191,12 +237,15 @@
       gap: 8px;
       padding-top: 8px;
       margin-top: 4px;
-      border-top: 1px solid var(--surface-soft);
+      border-top: 1px solid #F1F4F9;
     }
 
     .ai-hint {
       font-size: 11.5px;
       color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .ai-bar-btns {
@@ -207,19 +256,20 @@
 
     .btn-send {
       border: none;
-      background: var(--primary);
+      background: var(--text);
       color: #FFF;
-      padding: 7px 15px;
+      padding: 7px 14px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: opacity 0.15s;
+      transition: opacity 0.15s, transform 0.12s;
     }
-    .btn-send:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-send:active { transform: scale(0.97); }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-ghost {
       border: 1px solid var(--border);
@@ -235,7 +285,7 @@
     .btn-primary {
       width: 100%;
       border: none;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
       color: #FFF;
       padding: 11px 16px;
       border-radius: 12px;
@@ -246,7 +296,7 @@
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-danger {
-      border: 1px solid #F3CACA;
+      border: 1px solid #F5CACA;
       background: var(--danger-soft);
       color: var(--danger);
       padding: 8px 13px;
@@ -256,12 +306,12 @@
       cursor: pointer;
     }
 
-    /* AI Feedback Banner */
+    /* AI Command Reply */
     .ai-reply {
       display: none;
-      background: var(--primary-soft);
-      border: 1px solid #CFE0FC;
-      color: #1F448F;
+      background: var(--accent-soft);
+      border: 1px solid #C5EBD8;
+      color: #165B3D;
       border-radius: 13px;
       padding: 10px 12px;
       font-size: 13px;
@@ -275,90 +325,64 @@
     .ai-reply-close {
       border: none;
       background: transparent;
-      color: #5578BA;
+      color: #468B6B;
       font-size: 16px;
       line-height: 1;
       cursor: pointer;
       padding: 0 4px;
     }
 
-    /* Focus Card */
-    .focus-card {
+    /* AI Strategy Banner */
+    .ai-plan-card {
       display: none;
-      background: var(--surface);
-      border: 1.5px solid #C7D9FA;
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
+      background: linear-gradient(135deg, #F3F7FF 0%, #F5F3FF 100%);
+      border: 1px solid #D5E2FC;
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-bottom: 13px;
     }
-    .focus-card.show { display: block; }
-    .focus-head {
+    .ai-plan-card.show { display: block; }
+    .ai-plan-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 4px;
     }
-    .focus-title {
-      font-size: 14px;
+    .ai-plan-label {
+      font-size: 12px;
       font-weight: 700;
       color: var(--primary);
-    }
-    .focus-summary {
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-bottom: 10px;
-    }
-    .focus-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      padding: 7px 0;
-      border-top: 1px solid var(--surface-soft);
-      cursor: pointer;
-    }
-    .focus-rank {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 11.5px;
-      font-weight: 800;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
+      gap: 5px;
     }
-    .focus-item-title {
+    .ai-plan-summary {
       font-size: 13.5px;
-      font-weight: 700;
       color: var(--text);
+      font-weight: 600;
+      line-height: 1.55;
     }
-    .focus-item-reason {
-      font-size: 12px;
-      color: var(--text-sub);
-      margin-top: 2px;
-    }
-    .focus-waiting {
-      margin-top: 8px;
-      background: var(--warn-soft);
-      color: #8C5510;
+    .ai-plan-waiting {
+      margin-top: 7px;
+      background: rgba(254, 245, 231, 0.9);
+      border: 1px solid #F6DCAC;
+      color: #8E550E;
       border-radius: 9px;
-      padding: 7px 10px;
+      padding: 6px 10px;
       font-size: 12px;
+      line-height: 1.45;
     }
 
     /* Status Tabs */
     .status-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: var(--surface-soft);
+      background: #E8EDF5;
       padding: 3px;
-      border-radius: 12px;
-      margin-bottom: 10px;
-      gap: 4px;
+      border-radius: 13px;
+      margin-bottom: 11px;
+      gap: 3px;
     }
 
     .status-tab {
@@ -366,7 +390,7 @@
       background: transparent;
       color: var(--text-sub);
       padding: 7px 6px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -374,12 +398,12 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: all 0.15s;
+      transition: all 0.16s;
     }
     .status-tab.active {
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 1px 4px rgba(27, 33, 40, 0.08);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
     .tab-num {
       font-size: 11px;
@@ -389,12 +413,20 @@
     }
     .status-tab.active .tab-num { color: var(--primary); }
 
-    /* Category Pills (wrap neatly, never clip) */
+    /* Filter + Sort Row */
+    .filter-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     .cat-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 12px;
+      flex: 1;
     }
 
     .cat-chip {
@@ -409,6 +441,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      transition: all 0.14s;
     }
     .cat-chip.active {
       background: var(--text);
@@ -416,31 +449,78 @@
       border-color: var(--text);
     }
 
-    /* Todo List */
-    .todo-list {
+    .sort-toggle {
+      display: inline-flex;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .sort-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .sort-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
     }
 
-    .todo-row {
+    /* Card-based Todo List */
+    .todo-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .todo-card {
       display: flex;
       align-items: flex-start;
       gap: 11px;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--surface-soft);
-      transition: background 0.12s;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-xs);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
     }
-    .todo-row:last-child { border-bottom: none; }
-    .todo-row:active { background: #FAFBFD; }
+    .todo-card:active { transform: scale(0.992); }
+    .todo-card.high-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 10px; bottom: 10px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--danger);
+    }
+    .todo-card.waiting-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 10px; bottom: 10px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--warn);
+    }
+    .todo-card.top-rank {
+      border-color: #D2E0FC;
+      box-shadow: 0 4px 14px rgba(52, 104, 220, 0.07);
+    }
 
     .check-btn {
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      border: 1.8px solid #C5CDD8;
+      border: 1.8px solid #C5CFDC;
       background: #FFF;
       display: inline-flex;
       align-items: center;
@@ -449,8 +529,9 @@
       flex-shrink: 0;
       margin-top: 1px;
       padding: 0;
-      transition: all 0.15s;
+      transition: all 0.16s;
     }
+    .check-btn:active { transform: scale(0.86); }
     .check-btn.high { border-color: var(--danger); }
     .check-btn.waiting { border-color: var(--warn); border-style: dashed; }
     .check-btn.checked {
@@ -465,17 +546,50 @@
       cursor: pointer;
     }
 
+    .todo-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .todo-title {
       font-size: 14.5px;
       font-weight: 600;
       color: var(--text);
-      line-height: 1.4;
+      line-height: 1.42;
       word-break: break-word;
     }
-    .todo-row.done .todo-title {
+    .todo-card.done .todo-title {
       text-decoration: line-through;
       color: var(--text-muted);
       font-weight: 500;
+    }
+
+    .rank-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-badge.top3 {
+      background: linear-gradient(135deg, var(--primary-soft) 0%, #EFEAFE 100%);
+      color: var(--primary);
+    }
+
+    .ai-reason-line {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #4967AD;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.4;
     }
 
     .todo-meta {
@@ -483,45 +597,54 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 5px;
+      margin-top: 7px;
       font-size: 11.5px;
     }
 
     .meta-tag {
-      padding: 1px 7px;
+      padding: 1.5px 7px;
       border-radius: 6px;
       background: var(--surface-soft);
       color: var(--text-sub);
       font-weight: 600;
     }
+    /* Tasteful per-category tints */
+    .cat-tint-0 { background: #ECF2FE; color: #2D5EC4; }
+    .cat-tint-1 { background: #E7F6F5; color: #1A7A73; }
+    .cat-tint-2 { background: #F3EEFE; color: #6B42C7; }
+    .cat-tint-3 { background: #FEF4E6; color: #B46A12; }
+    .cat-tint-4 { background: #EAF7EE; color: #227A48; }
+
     .meta-tag.high { background: var(--danger-soft); color: var(--danger); }
+    .meta-tag.low { background: #F2F4F7; color: var(--text-muted); }
     .meta-tag.waiting { background: var(--warn-soft); color: var(--warn); }
     .meta-tag.overdue { background: var(--danger-soft); color: var(--danger); }
-    .meta-tag.today { background: var(--primary-soft); color: var(--primary); }
+    .meta-tag.today { background: #FFF0E5; color: #C95B16; }
 
     .todo-note {
       font-size: 12px;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 5px;
       display: -webkit-box;
       -webkit-line-clamp: 1;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    /* Empty & Skeleton */
+    /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 46px 20px;
+      padding: 50px 24px;
       color: var(--text-muted);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 16px;
     }
     .empty-title {
       font-size: 14.5px;
       font-weight: 700;
       color: var(--text-sub);
+      margin-top: 8px;
       margin-bottom: 4px;
     }
     .empty-sub { font-size: 12.5px; }
@@ -530,7 +653,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(20, 26, 34, 0.45);
+      background: rgba(15, 23, 42, 0.45);
       z-index: 60;
       display: none;
       align-items: flex-end;
@@ -545,7 +668,7 @@
       overflow-y: auto;
       background: var(--surface);
       border-radius: 22px 22px 0 0;
-      padding: 14px 18px calc(22px + var(--safe-bottom));
+      padding: 14px 18px calc(24px + var(--safe-bottom));
       animation: slideUp 0.16s ease-out;
     }
     @keyframes slideUp {
@@ -556,7 +679,7 @@
     .sheet-handle {
       width: 38px;
       height: 4px;
-      background: #D9DFE8;
+      background: #D8DFE9;
       border-radius: 999px;
       margin: 0 auto 14px;
     }
@@ -574,19 +697,20 @@
     .field input[type="date"],
     .field textarea {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--bg);
       font-size: 14px;
       color: var(--text);
       outline: none;
+      transition: border-color 0.15s, background 0.15s;
     }
     .field input:focus, .field textarea:focus {
       border-color: var(--primary);
       background: #FFF;
     }
-    .field textarea { min-height: 74px; resize: vertical; }
+    .field textarea { min-height: 76px; resize: vertical; }
 
     .pill-group {
       display: flex;
@@ -615,6 +739,7 @@
       inset: 0;
       z-index: 90;
       background: var(--bg);
+      background-image: radial-gradient(ellipse 80% 300px at 50% 20%, rgba(52, 104, 220, 0.10), transparent);
       display: none;
       align-items: center;
       justify-content: center;
@@ -625,8 +750,8 @@
       width: 100%;
       max-width: 330px;
       background: var(--surface);
-      border-radius: 20px;
-      padding: 24px 20px 20px;
+      border-radius: 22px;
+      padding: 26px 22px 22px;
       text-align: center;
       box-shadow: var(--shadow-md);
       border: 1px solid var(--border);
@@ -638,7 +763,7 @@
       bottom: calc(28px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(8px);
-      background: rgba(27, 33, 40, 0.92);
+      background: rgba(22, 28, 36, 0.92);
       color: #FFF;
       padding: 9px 16px;
       border-radius: 999px;
@@ -658,9 +783,9 @@
   <!-- Private Passcode Gate -->
   <div id="passcodeGate" class="gate">
     <div class="gate-card">
-      <img src="./icon.svg" alt="icon" style="width:52px;height:52px;border-radius:14px;margin-bottom:10px;" />
+      <img src="./icon.svg" alt="icon" style="width:54px;height:54px;border-radius:15px;margin-bottom:12px;box-shadow:0 6px 16px rgba(52,104,220,0.22);" />
       <h2 id="gateTitle" style="margin:0 0 4px;font-size:18px;">AI 待办管家</h2>
-      <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-sub);">私人待办空间，本机输一次暗号即可记住</p>
+      <p style="margin:0 0 16px;font-size:12.5px;color:var(--text-sub);">私人待办空间 · 本机输一次暗号永久记住</p>
       <div class="field">
         <input id="gateInput" type="password" placeholder="输入访问暗号" style="text-align:center;letter-spacing:4px;font-size:16px;" />
       </div>
@@ -682,43 +807,57 @@
           </div>
         </div>
         <div class="header-actions">
-          <button id="focusBtn" class="icon-pill-btn primary-tint" type="button">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-            <span id="focusBtnText">今日聚焦</span>
+          <button id="aiRankBtn" class="ai-rank-btn" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            <span id="aiRankBtnText">AI 智排</span>
           </button>
-          <button id="refreshBtn" class="icon-pill-btn" type="button" title="同步">刷新</button>
+          <button id="refreshBtn" class="icon-circle-btn" type="button" title="刷新同步" aria-label="刷新">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
         </div>
+      </div>
+
+      <div class="progress-strip">
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <span id="progressText" class="progress-text">0/0 已完成</span>
       </div>
     </header>
 
     <main class="main">
       <!-- Natural Language AI Command Input -->
       <section class="ai-box">
-        <textarea id="aiInput" class="ai-input" rows="2" placeholder="直接说话或打字，如：周四前改完广船预算、等程博回复指标、把报销单标完成"></textarea>
+        <textarea id="aiInput" class="ai-input" rows="2" placeholder="像发消息一样说待办：周四前改完广船预算、等程博回复指标、报销单弄好了帮我划掉..."></textarea>
         <div class="ai-box-bar">
-          <span class="ai-hint">手机可用输入法语音直说</span>
+          <span class="ai-hint">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            支持语音直说增删改
+          </span>
           <div class="ai-bar-btns">
             <button id="manualAddBtn" class="btn-ghost" type="button">+ 手动</button>
             <button id="aiSendBtn" class="btn-send" type="button">
-              <span id="aiSendText">AI 处理</span>
+              <span id="aiSendText">发送</span>
             </button>
           </div>
         </div>
       </section>
 
-      <!-- AI Reply Feedback -->
+      <!-- AI Command Reply Feedback -->
       <div id="aiReplyBar" class="ai-reply">
         <div id="aiReplyText"></div>
         <button id="closeAiReply" class="ai-reply-close" type="button" aria-label="关闭">×</button>
       </div>
 
-      <!-- AI Today Focus Card -->
-      <section id="focusCard" class="focus-card">
-        <div class="focus-head">
-          <span class="focus-title">今日聚焦 Top 3</span>
-          <button id="closeFocusCard" class="btn-ghost" type="button" style="padding:2px 8px;font-size:11.5px;">收起</button>
+      <!-- AI Priority Strategy Banner -->
+      <section id="aiPlanCard" class="ai-plan-card">
+        <div class="ai-plan-head">
+          <span class="ai-plan-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            AI 智排建议
+          </span>
+          <button id="closeAiPlan" class="btn-ghost" type="button" style="padding:2px 8px;font-size:11px;">收起</button>
         </div>
-        <div id="focusBody"></div>
+        <div id="aiPlanSummary" class="ai-plan-summary"></div>
+        <div id="aiPlanWaiting" class="ai-plan-waiting" style="display:none;"></div>
       </section>
 
       <!-- Status Tabs -->
@@ -728,10 +867,16 @@
         <button type="button" class="status-tab" data-status="done">已完成 <span id="cntDone" class="tab-num">0</span></button>
       </div>
 
-      <!-- Category Filter Pills -->
-      <div id="catBar" class="cat-bar"></div>
+      <!-- Category Filters + Sort Mode Toggle -->
+      <div class="filter-row">
+        <div id="catBar" class="cat-bar"></div>
+        <div id="sortToggle" class="sort-toggle">
+          <button type="button" class="sort-btn" data-sort="ai">AI排</button>
+          <button type="button" class="sort-btn active" data-sort="due">时间</button>
+        </div>
+      </div>
 
-      <!-- Real Todo List -->
+      <!-- Todo Cards -->
       <div id="todoListWrap"></div>
     </main>
   </div>
@@ -782,7 +927,7 @@
             <button type="button" class="select-pill quick-date" data-offset="1">明天</button>
             <button type="button" class="select-pill quick-date" data-offset="3">3天后</button>
             <button type="button" class="select-pill quick-date" data-offset="7">下周</button>
-            <button type="button" class="select-pill quick-date" data-offset="clear">清除日期</button>
+            <button type="button" class="select-pill quick-date" data-offset="clear">清除</button>
           </div>
         </div>
 
@@ -817,7 +962,9 @@
       const KEYS = {
         cache: 'ai_todo_cache_v1',
         local: 'ai_todo_local_v1',
-        unlocked: 'ai_todo_unlocked_v1'
+        unlocked: 'ai_todo_unlocked_v1',
+        aiRank: 'ai_todo_rank_v1',
+        sortMode: 'ai_todo_sort_v1'
       };
 
       const state = {
@@ -826,6 +973,8 @@
         todos: [],
         activeStatus: 'todo',
         activeCategory: '全部',
+        sortMode: 'due', // 'ai' | 'due'
+        aiRank: { orderedIds: [], reasons: {}, summary: '', waiting_tip: '' },
         editingId: null,
         fCategory: cfg.CATEGORIES[0] || '科研',
         fStatus: 'todo',
@@ -879,10 +1028,10 @@
         if (parts.length !== 3) return { text: dueStr, cls: '' };
         const due = new Date(parts[0], parts[1] - 1, parts[2]);
         const diff = Math.round((due - today) / 86400000);
-        if (diff < 0) return { text: `已逾期 ${Math.abs(diff)} 天`, cls: 'overdue' };
+        if (diff < 0) return { text: `逾期 ${Math.abs(diff)} 天`, cls: 'overdue' };
         if (diff === 0) return { text: '今天到期', cls: 'today' };
         if (diff === 1) return { text: '明天', cls: 'today' };
-        if (diff <= 7) return { text: `${diff} 天后 (${['日','一','二','三','四','五','六'][due.getDay()]})`, cls: '' };
+        if (diff <= 7) return { text: `${diff}天后 · 周${['日','一','二','三','四','五','六'][due.getDay()]}`, cls: '' };
         return { text: `${parts[1]}/${parts[2]}`, cls: '' };
       }
 
@@ -890,6 +1039,11 @@
         return (window.crypto && crypto.randomUUID)
           ? crypto.randomUUID()
           : 'todo-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function catTintClass(cat) {
+        const idx = cfg.CATEGORIES.indexOf(cat);
+        return idx >= 0 ? `cat-tint-${idx % 5}` : '';
       }
 
       // Passcode Gate
@@ -914,6 +1068,15 @@
 
       // Backend
       function initBackend() {
+        const savedRank = loadJSON(KEYS.aiRank, null);
+        if (savedRank && Array.isArray(savedRank.orderedIds)) {
+          state.aiRank = savedRank;
+        }
+        const savedSort = localStorage.getItem(KEYS.sortMode);
+        if (savedSort === 'ai' && state.aiRank.orderedIds.length > 0) {
+          state.sortMode = 'ai';
+        }
+
         const hasCreds = Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
         if (hasCreds && window.supabase && typeof window.supabase.createClient === 'function') {
           state.sb = window.supabase.createClient(cfg.SUPABASE_URL.trim(), cfg.SUPABASE_ANON_KEY.trim());
@@ -947,7 +1110,7 @@
             state.todos = data || [];
             persistCache();
             renderAll();
-            if (!silent) showToast('已同步');
+            if (!silent) showToast('已同步最新待办');
           } catch (err) {
             showToast('同步失败：' + (err.message || '请检查建表与网络'));
           } finally {
@@ -1000,6 +1163,7 @@
           clean.due_date = /^\d{4}-\d{2}-\d{2}$/.test(String(patch.due_date || '')) ? patch.due_date : null;
         }
         if (patch.note !== undefined) clean.note = String(patch.note || '').trim();
+        if (Object.keys(clean).length === 0) return target;
 
         if (state.mode === 'cloud') {
           const { data, error } = await state.sb.from('todos').update(clean).eq('id', id).select().single();
@@ -1021,7 +1185,7 @@
         persistCache();
       }
 
-      // Call Supabase Edge Function `ai-todo`
+      // Edge Function `ai-todo`
       async function callAiTodo(payload) {
         if (state.mode !== 'cloud' || !cfg.SUPABASE_URL) {
           throw new Error('请先配置好 Supabase 云端服务');
@@ -1060,7 +1224,7 @@
         let data = {};
         try { data = await res.json(); } catch {}
         if (!res.ok) {
-          throw new Error(data.error || data.message || `请求失败 (${res.status})，请确认 ai-todo 云函数已部署`);
+          throw new Error(data.error || data.message || `请求失败 (${res.status})，请确认 ai-todo 云函数已更新部署`);
         }
         return data.result || {};
       }
@@ -1085,21 +1249,15 @@
             if (op.op === 'create' && op.title) {
               await createTodo(op);
               cAdd++;
-            } else if (op.op === 'complete' && op.id) {
-              if (state.todos.some(t => t.id === op.id)) {
-                await updateTodo(op.id, { status: 'done' });
-                cDone++;
-              }
-            } else if (op.op === 'update' && op.id) {
-              if (state.todos.some(t => t.id === op.id)) {
-                await updateTodo(op.id, op);
-                cUpd++;
-              }
-            } else if (op.op === 'delete' && op.id) {
-              if (state.todos.some(t => t.id === op.id)) {
-                await deleteTodo(op.id);
-                cDel++;
-              }
+            } else if (op.op === 'complete' && op.id && state.todos.some(t => t.id === op.id)) {
+              await updateTodo(op.id, { status: 'done' });
+              cDone++;
+            } else if (op.op === 'update' && op.id && state.todos.some(t => t.id === op.id)) {
+              await updateTodo(op.id, op);
+              cUpd++;
+            } else if (op.op === 'delete' && op.id && state.todos.some(t => t.id === op.id)) {
+              await deleteTodo(op.id);
+              cDel++;
             }
           }
 
@@ -1107,65 +1265,122 @@
           autoGrow($('aiInput'));
           renderAll();
 
-          const summaryParts = [];
-          if (cAdd) summaryParts.push(`新增 ${cAdd} 条`);
-          if (cDone) summaryParts.push(`完成 ${cDone} 条`);
-          if (cUpd) summaryParts.push(`更新 ${cUpd} 条`);
-          if (cDel) summaryParts.push(`删除 ${cDel} 条`);
-          const prefix = summaryParts.length ? `【${summaryParts.join(' · ')}】` : '';
+          const parts = [];
+          if (cAdd) parts.push(`新增 ${cAdd} 条`);
+          if (cDone) parts.push(`完成 ${cDone} 条`);
+          if (cUpd) parts.push(`更新 ${cUpd} 条`);
+          if (cDel) parts.push(`删除 ${cDel} 条`);
+          const prefix = parts.length ? `【${parts.join(' · ')}】` : '';
           $('aiReplyText').textContent = prefix + (res.reply || '已处理完成');
           $('aiReplyBar').classList.add('show');
         } catch (err) {
           showToast(err.message || 'AI 处理失败');
         } finally {
           btn.disabled = false;
-          txt.textContent = 'AI 处理';
+          txt.textContent = '发送';
         }
       }
 
-      async function handleTodayFocus() {
+      // AI Global Priority Analysis & Smart Sorting
+      async function handleAiPrioritize() {
         const activeCount = state.todos.filter(t => t.status !== 'done').length;
         if (activeCount === 0) {
           showToast('当前没有未完成待办，轻松一下吧');
           return;
         }
-        const btn = $('focusBtn');
-        const txt = $('focusBtnText');
+        const btn = $('aiRankBtn');
+        const txt = $('aiRankBtnText');
         btn.disabled = true;
-        txt.textContent = '梳理中...';
+        txt.textContent = '分析排序中...';
         try {
-          const r = await callAiTodo({ action: 'focus' });
-          const top3 = Array.isArray(r.top3) ? r.top3 : [];
-          $('focusBody').innerHTML = `
-            ${r.summary ? `<div class="focus-summary">${escapeHtml(r.summary)}</div>` : ''}
-            ${top3.map((it, idx) => `
-              <div class="focus-item" data-focus-id="${escapeHtml(it.id || '')}">
-                <span class="focus-rank">${idx + 1}</span>
-                <div style="min-width:0;flex:1;">
-                  <div class="focus-item-title">${escapeHtml(it.title)}</div>
-                  ${it.reason ? `<div class="focus-item-reason">${escapeHtml(it.reason)}</div>` : ''}
-                </div>
-              </div>
-            `).join('')}
-            ${r.waiting_tip ? `<div class="focus-waiting">催办提醒：${escapeHtml(r.waiting_tip)}</div>` : ''}
-          `;
-          $('focusCard').classList.add('show');
+          const r = await callAiTodo({ action: 'prioritize' });
+          const ranked = Array.isArray(r.ranked) ? r.ranked : [];
+          const orderedIds = [];
+          const reasons = {};
+          const priorityUpdates = [];
+
+          ranked.forEach(item => {
+            if (!item || !item.id) return;
+            const existing = state.todos.find(t => t.id === item.id);
+            if (!existing) return;
+            if (!orderedIds.includes(item.id)) orderedIds.push(item.id);
+            if (item.reason) reasons[item.id] = String(item.reason).trim();
+            if (['high', 'normal', 'low'].includes(item.priority) && existing.priority !== item.priority) {
+              priorityUpdates.push({ id: item.id, priority: item.priority });
+            }
+          });
+
+          // Sync updated priorities back to Supabase in parallel
+          if (priorityUpdates.length > 0) {
+            await Promise.all(priorityUpdates.map(u => updateTodo(u.id, { priority: u.priority })));
+          }
+
+          state.aiRank = {
+            orderedIds,
+            reasons,
+            summary: String(r.summary || '').trim(),
+            waiting_tip: String(r.waiting_tip || '').trim()
+          };
+          saveJSON(KEYS.aiRank, state.aiRank);
+
+          state.sortMode = 'ai';
+          localStorage.setItem(KEYS.sortMode, 'ai');
+          if (state.activeStatus === 'done') {
+            state.activeStatus = 'todo';
+            $('statusTabs').querySelectorAll('.status-tab').forEach(b => b.classList.toggle('active', b.dataset.status === 'todo'));
+          }
+
+          renderAiPlanBanner(true);
+          renderAll();
+          showToast(`已完成智能排序${priorityUpdates.length ? `，更新了 ${priorityUpdates.length} 条优先级` : ''}`);
         } catch (err) {
-          showToast(err.message || '获取今日聚焦失败');
+          showToast(err.message || 'AI 智排失败');
         } finally {
           btn.disabled = false;
-          txt.textContent = '今日聚焦';
+          txt.textContent = 'AI 智排';
         }
       }
 
-      // Renderers
+      function renderAiPlanBanner(forceShow = false) {
+        const card = $('aiPlanCard');
+        const hasInfo = Boolean(state.aiRank.summary || state.aiRank.waiting_tip);
+        if (!hasInfo) {
+          card.classList.remove('show');
+          return;
+        }
+        $('aiPlanSummary').textContent = state.aiRank.summary || '';
+        if (state.aiRank.waiting_tip) {
+          $('aiPlanWaiting').textContent = `催办提醒：${state.aiRank.waiting_tip}`;
+          $('aiPlanWaiting').style.display = 'block';
+        } else {
+          $('aiPlanWaiting').style.display = 'none';
+        }
+        if (forceShow || state.sortMode === 'ai') {
+          card.classList.add('show');
+        }
+      }
+
+      // Sorting
       function sortTodos(list, status) {
         const priRank = { high: 0, normal: 1, low: 2 };
+        if (status === 'done') {
+          return [...list].sort((a, b) =>
+            new Date(b.completed_at || b.created_at || 0) - new Date(a.completed_at || a.created_at || 0)
+          );
+        }
+        if (state.sortMode === 'ai' && state.aiRank.orderedIds.length > 0) {
+          const idxMap = new Map(state.aiRank.orderedIds.map((id, i) => [id, i]));
+          return [...list].sort((a, b) => {
+            const ia = idxMap.has(a.id) ? idxMap.get(a.id) : 9999;
+            const ib = idxMap.has(b.id) ? idxMap.get(b.id) : 9999;
+            if (ia !== ib) return ia - ib;
+            const pa = priRank[a.priority] ?? 1;
+            const pb = priRank[b.priority] ?? 1;
+            if (pa !== pb) return pa - pb;
+            return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+          });
+        }
         return [...list].sort((a, b) => {
-          if (status === 'done') {
-            return new Date(b.completed_at || b.created_at || 0) - new Date(a.completed_at || a.created_at || 0);
-          }
-          // Due date earliest first (nulls last), then priority, then newest
           const da = a.due_date || '9999-12-31';
           const db = b.due_date || '9999-12-31';
           if (da !== db) return da.localeCompare(db);
@@ -1176,7 +1391,7 @@
         });
       }
 
-      function renderCountsAndCats() {
+      function renderCountsAndHeader() {
         const todoArr = state.todos.filter(t => t.status === 'todo');
         const waitArr = state.todos.filter(t => t.status === 'waiting');
         const doneArr = state.todos.filter(t => t.status === 'done');
@@ -1184,10 +1399,21 @@
         $('cntWaiting').textContent = waitArr.length;
         $('cntDone').textContent = doneArr.length;
 
+        const total = state.todos.length;
+        const pct = total > 0 ? Math.round((doneArr.length / total) * 100) : 0;
+        $('progressFill').style.width = `${pct}%`;
+        $('progressText').textContent = `${doneArr.length}/${total} 已完成`;
+
+        // Sort toggle UI
+        $('sortToggle').style.display = state.activeStatus === 'done' ? 'none' : 'inline-flex';
+        $('sortToggle').querySelectorAll('.sort-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.sort === state.sortMode);
+        });
+
+        // Category pills
         const curPool = state.activeStatus === 'todo' ? todoArr : (state.activeStatus === 'waiting' ? waitArr : doneArr);
         const catMap = {};
         curPool.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + 1; });
-
         const cats = ['全部', ...cfg.CATEGORIES];
         $('catBar').innerHTML = cats.map(c => {
           const n = c === '全部' ? curPool.length : (catMap[c] || 0);
@@ -1201,6 +1427,7 @@
       }
 
       const CHECK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+      const SPARKLE_MINI = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`;
 
       function renderList() {
         const filtered = state.todos.filter(t => {
@@ -1213,10 +1440,11 @@
           const emptyMsg = state.activeStatus === 'todo'
             ? ['暂无待办事项', '在上方输入框说一句话，AI 会自动帮你拆解记录']
             : state.activeStatus === 'waiting'
-              ? ['没有正在等待回复的事项', '说“等某人回复某事”会自动归类到这里']
+              ? ['没有等待回复的事项', '说“等某人回复某事”会自动归类到这里']
               : ['还没有已完成记录', '勾掉的待办会自动归档在这里'];
           $('todoListWrap').innerHTML = `
             <div class="empty-state">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="m9 12 2 2 4-4"/></svg>
               <div class="empty-title">${emptyMsg[0]}</div>
               <div class="empty-sub">${emptyMsg[1]}</div>
             </div>`;
@@ -1224,28 +1452,39 @@
         }
 
         const sorted = sortTodos(filtered, state.activeStatus);
+        const showAiRank = state.sortMode === 'ai' && state.activeStatus !== 'done' && state.aiRank.orderedIds.length > 0;
+
         $('todoListWrap').innerHTML = `
-          <div class="todo-list">
-            ${sorted.map(t => {
+          <div class="todo-stack">
+            ${sorted.map((t, idx) => {
               const isDone = t.status === 'done';
               const due = formatDueBadge(t.due_date, t.status);
               const checkCls = isDone ? 'checked' : (t.status === 'waiting' ? 'waiting' : (t.priority === 'high' ? 'high' : ''));
+              const cardAccent = isDone ? 'done' : (t.status === 'waiting' ? 'waiting-card' : (t.priority === 'high' ? 'high-card' : ''));
+              const isRanked = showAiRank && state.aiRank.orderedIds.includes(t.id);
+              const rankNum = idx + 1;
+              const aiReason = isRanked ? (state.aiRank.reasons[t.id] || '') : '';
               return `
-                <div class="todo-row ${isDone ? 'done' : ''}" data-id="${escapeHtml(t.id)}">
+                <article class="todo-card ${cardAccent} ${isRanked && rankNum <= 3 ? 'top-rank' : ''}" data-id="${escapeHtml(t.id)}">
                   <button type="button" class="check-btn ${checkCls}" data-act="toggle" aria-label="切换完成">
                     ${isDone ? CHECK_SVG : ''}
                   </button>
                   <div class="todo-body" data-act="edit">
-                    <div class="todo-title">${escapeHtml(t.title)}</div>
+                    <div class="todo-title-row">
+                      <div class="todo-title">${escapeHtml(t.title)}</div>
+                      ${isRanked ? `<span class="rank-badge ${rankNum <= 3 ? 'top3' : ''}">#${rankNum}</span>` : ''}
+                    </div>
+                    ${aiReason ? `<div class="ai-reason-line">${SPARKLE_MINI}<span>${escapeHtml(aiReason)}</span></div>` : ''}
                     <div class="todo-meta">
-                      <span class="meta-tag">${escapeHtml(t.category)}</span>
-                      ${t.priority === 'high' && !isDone ? '<span class="meta-tag high">重要</span>' : ''}
+                      <span class="meta-tag ${catTintClass(t.category)}">${escapeHtml(t.category)}</span>
+                      ${t.priority === 'high' && !isDone ? '<span class="meta-tag high">高优</span>' : ''}
+                      ${t.priority === 'low' && !isDone ? '<span class="meta-tag low">不急</span>' : ''}
                       ${t.status === 'waiting' ? '<span class="meta-tag waiting">等待回复</span>' : ''}
                       ${due ? `<span class="meta-tag ${due.cls}">${escapeHtml(due.text)}</span>` : ''}
                     </div>
                     ${t.note ? `<div class="todo-note">${escapeHtml(t.note)}</div>` : ''}
                   </div>
-                </div>
+                </article>
               `;
             }).join('')}
           </div>
@@ -1253,7 +1492,7 @@
       }
 
       function renderAll() {
-        renderCountsAndCats();
+        renderCountsAndHeader();
         renderList();
       }
 
@@ -1301,7 +1540,7 @@
         document.title = cfg.APP_NAME;
         $('appName').textContent = cfg.APP_NAME;
         const now = new Date();
-        $('todayLabel').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${getWeekdayLabel(now)}`;
+        $('todayLabel').textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${getWeekdayLabel(now)}`;
 
         $('aiInput').addEventListener('input', (e) => autoGrow(e.target));
         $('aiInput').addEventListener('keydown', (e) => {
@@ -1313,14 +1552,8 @@
         $('aiSendBtn').onclick = handleAiCommand;
         $('closeAiReply').onclick = () => $('aiReplyBar').classList.remove('show');
 
-        $('focusBtn').onclick = handleTodayFocus;
-        $('closeFocusCard').onclick = () => $('focusCard').classList.remove('show');
-        $('focusBody').addEventListener('click', (e) => {
-          const item = e.target.closest('[data-focus-id]');
-          if (!item || !item.dataset.focusId) return;
-          const t = state.todos.find(x => x.id === item.dataset.focusId);
-          if (t) openEditModal(t);
-        });
+        $('aiRankBtn').onclick = handleAiPrioritize;
+        $('closeAiPlan').onclick = () => $('aiPlanCard').classList.remove('show');
 
         $('refreshBtn').onclick = () => fetchTodos(false);
         $('manualAddBtn').onclick = () => openEditModal(null);
@@ -1340,11 +1573,24 @@
           renderAll();
         });
 
+        $('sortToggle').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-sort]');
+          if (!btn) return;
+          const next = btn.dataset.sort;
+          if (next === 'ai' && state.aiRank.orderedIds.length === 0) {
+            handleAiPrioritize();
+            return;
+          }
+          state.sortMode = next;
+          localStorage.setItem(KEYS.sortMode, next);
+          renderAll();
+        });
+
         $('todoListWrap').addEventListener('click', async (e) => {
-          const row = e.target.closest('.todo-row');
+          const card = e.target.closest('.todo-card');
           const actEl = e.target.closest('[data-act]');
-          if (!row || !actEl) return;
-          const id = row.dataset.id;
+          if (!card || !actEl) return;
+          const id = card.dataset.id;
           const todo = state.todos.find(t => t.id === id);
           if (!todo) return;
 
@@ -1362,12 +1608,11 @@
           }
         });
 
-        // Edit Modal Events
+        // Edit Modal
         $('closeEditModal').onclick = () => $('editModal').classList.remove('open');
         $('editModal').addEventListener('click', (e) => {
           if (e.target === $('editModal')) $('editModal').classList.remove('open');
         });
-
         $('fCategoryPills').addEventListener('click', (e) => {
           const b = e.target.closest('[data-fc]');
           if (!b) return;
@@ -1446,6 +1691,7 @@
       initGate();
       initBackend();
       bindEvents();
+      renderAiPlanBanner(false);
       fetchTodos(true);
     })();
   </script>

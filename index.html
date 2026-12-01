@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="AI待办" />
@@ -14,6 +14,7 @@
   <style>
     :root {
       --bg: #F4F6FA;
+      --bg-outer: #E8EDF5;
       --surface: #FFFFFF;
       --surface-soft: #EEF2F8;
       --primary: #3468DC;
@@ -21,18 +22,20 @@
       --primary-soft: #ECF2FE;
       --accent: #1E8A5B;
       --accent-soft: #E8F7F0;
-      --warn: #C47615;
+      --warn: #C27414;
       --warn-soft: #FEF5E7;
       --danger: #D64545;
       --danger-soft: #FDEFEF;
       --text: #161C24;
-      --text-sub: #5B6574;
-      --text-muted: #94A0B0;
-      --border: #E4E9F2;
-      --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.10);
+      --text-sub: #596475;
+      --text-muted: #8E9AA9;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.13);
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 14px 36px rgba(15, 23, 42, 0.12);
       --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -44,12 +47,18 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: #E9EEF5;
+      background: var(--bg-outer);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       line-height: 1.5;
       min-height: 100%;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+      touch-action: none;
     }
 
     button, input, textarea { font-family: inherit; }
@@ -57,11 +66,22 @@
     .app-shell {
       max-width: 560px;
       min-height: 100vh;
+      min-height: 100dvh;
       margin: 0 auto;
       background: var(--bg);
-      background-image: radial-gradient(ellipse 90% 210px at 50% 0%, rgba(52, 104, 220, 0.08), transparent 72%);
-      padding-bottom: calc(40px + var(--safe-bottom));
-      box-shadow: 0 0 44px rgba(15, 23, 42, 0.07);
+      background-image: radial-gradient(ellipse 90% 220px at 50% 0%, rgba(52, 104, 220, 0.075), transparent 72%);
+      padding-bottom: calc(44px + var(--safe-bottom));
+      box-shadow: 0 0 48px rgba(15, 23, 42, 0.07);
+    }
+
+    @media (min-width: 600px) {
+      body { padding: 18px 0 28px; }
+      .app-shell {
+        min-height: calc(100vh - 46px);
+        border-radius: 24px;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        overflow: clip;
+      }
     }
 
     /* Sticky Glass Header */
@@ -69,11 +89,11 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(244, 246, 250, 0.86);
+      background: rgba(244, 246, 250, 0.88);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      padding: 14px 16px 12px;
-      border-bottom: 1px solid rgba(228, 233, 242, 0.85);
+      padding: calc(12px + var(--safe-top)) 16px 10px;
+      border-bottom: 1px solid var(--border);
     }
 
     .header-top {
@@ -91,24 +111,25 @@
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 35px;
+      height: 35px;
+      border-radius: 10px;
       flex-shrink: 0;
       box-shadow: 0 4px 12px rgba(52, 104, 220, 0.22);
     }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       margin: 0;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.1px;
+      line-height: 1.25;
     }
 
     .brand-sub {
       font-size: 11.5px;
       color: var(--text-sub);
-      margin: 1px 0 0;
+      margin: 2px 0 0;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -120,10 +141,11 @@
       border-radius: 50%;
       background: var(--accent);
       display: inline-block;
-      transition: opacity 0.2s;
+      flex-shrink: 0;
+      transition: opacity 0.2s, transform 0.2s;
     }
     .sync-dot.local { background: var(--warn); }
-    .sync-dot.syncing { opacity: 0.3; }
+    .sync-dot.syncing { opacity: 0.35; transform: scale(0.85); }
 
     .header-actions {
       display: flex;
@@ -145,11 +167,11 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(52, 104, 220, 0.28);
+      box-shadow: 0 4px 12px rgba(52, 104, 220, 0.26);
       transition: transform 0.14s, opacity 0.15s;
     }
     .ai-rank-btn:active { transform: scale(0.96); }
-    .ai-rank-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .ai-rank-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .icon-circle-btn {
       width: 32px;
@@ -162,32 +184,50 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      transition: background 0.15s, color 0.15s, transform 0.15s;
     }
-    .icon-circle-btn:active { background: var(--surface-soft); }
+    .icon-circle-btn:active { background: var(--surface-soft); transform: scale(0.94); }
+    .icon-circle-btn.spinning svg { animation: spin 0.75s linear infinite; }
 
-    /* Subtle Progress Strip */
-    .progress-strip {
-      margin-top: 10px;
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Compact Today Summary Strip */
+    .summary-strip {
+      margin-top: 9px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 22px;
     }
-    .progress-track {
-      flex: 1;
-      height: 4px;
+    .summary-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+    .sum-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: #E2E8F3;
-      overflow: hidden;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      border: none;
+      cursor: pointer;
     }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
-      transition: width 0.35s ease;
-    }
-    .progress-text {
+    .sum-pill.overdue { background: var(--danger-soft); color: var(--danger); }
+    .sum-pill.today { background: #FFF0E5; color: #C95B16; }
+    .sum-pill.calm { background: var(--surface-soft); color: var(--text-sub); cursor: default; }
+    .summary-right {
       font-size: 11px;
       color: var(--text-muted);
       font-weight: 600;
@@ -197,7 +237,7 @@
 
     /* Main Content */
     .main {
-      padding: 14px 16px 24px;
+      padding: 13px 16px 24px;
     }
 
     /* AI Command Box */
@@ -211,8 +251,15 @@
       transition: border-color 0.18s, box-shadow 0.18s;
     }
     .ai-box:focus-within {
-      border-color: #9EB9F5;
-      box-shadow: 0 6px 22px rgba(52, 104, 220, 0.12);
+      border-color: rgba(52, 104, 220, 0.45);
+      box-shadow: 0 6px 22px rgba(52, 104, 220, 0.11);
+    }
+
+    .ai-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
     }
 
     .ai-input {
@@ -220,15 +267,37 @@
       border: none;
       outline: none;
       background: transparent;
-      font-size: 14.5px;
+      font-size: 16px; /* >=16px prevents iOS Safari auto-zoom */
       color: var(--text);
-      line-height: 1.55;
-      min-height: 44px;
+      line-height: 1.5;
+      min-height: 46px;
       max-height: 160px;
       resize: none;
       overflow-y: auto;
+      padding: 0;
     }
-    .ai-input::placeholder { color: var(--text-muted); }
+    .ai-input::placeholder {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .ai-clear-btn {
+      display: none;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .ai-clear-btn.show { display: inline-flex; }
 
     .ai-box-bar {
       display: flex;
@@ -236,7 +305,7 @@
       justify-content: space-between;
       gap: 8px;
       padding-top: 8px;
-      margin-top: 4px;
+      margin-top: 5px;
       border-top: 1px solid #F1F4F9;
     }
 
@@ -246,12 +315,14 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      min-width: 0;
     }
 
     .ai-bar-btns {
       display: flex;
       align-items: center;
       gap: 7px;
+      flex-shrink: 0;
     }
 
     .btn-send {
@@ -260,19 +331,22 @@
       color: #FFF;
       padding: 7px 14px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: opacity 0.15s, transform 0.12s;
+      transition: opacity 0.15s, transform 0.12s, background 0.15s;
+    }
+    .btn-send.ready {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
     }
     .btn-send:active { transform: scale(0.97); }
-    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-send:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-ghost {
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--text-sub);
       padding: 6px 11px;
@@ -280,18 +354,21 @@
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.14s;
     }
+    .btn-ghost:active { background: var(--surface-soft); }
 
     .btn-primary {
       width: 100%;
       border: none;
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
       color: #FFF;
-      padding: 11px 16px;
+      padding: 12px 16px;
       border-radius: 12px;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(52, 104, 220, 0.22);
     }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
@@ -299,11 +376,21 @@
       border: 1px solid #F5CACA;
       background: var(--danger-soft);
       color: var(--danger);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
     }
 
     /* AI Command Reply */
@@ -316,30 +403,32 @@
       padding: 10px 12px;
       font-size: 13px;
       line-height: 1.55;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
+      animation: fadeSlide 0.18s ease-out;
     }
     .ai-reply.show { display: flex; }
     .ai-reply-close {
       border: none;
       background: transparent;
       color: #468B6B;
-      font-size: 16px;
+      font-size: 18px;
       line-height: 1;
       cursor: pointer;
       padding: 0 4px;
     }
 
-    /* AI Strategy Banner */
+    /* AI Strategy Banner & Collapsed Restore Pill */
     .ai-plan-card {
       display: none;
-      background: linear-gradient(135deg, #F3F7FF 0%, #F5F3FF 100%);
+      background: linear-gradient(135deg, #F3F7FF 0%, #F5F2FF 100%);
       border: 1px solid #D5E2FC;
       border-radius: 15px;
       padding: 12px 14px;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
+      animation: fadeSlide 0.18s ease-out;
     }
     .ai-plan-card.show { display: block; }
     .ai-plan-head {
@@ -347,7 +436,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     .ai-plan-label {
       font-size: 12px;
@@ -364,8 +453,8 @@
       line-height: 1.55;
     }
     .ai-plan-waiting {
-      margin-top: 7px;
-      background: rgba(254, 245, 231, 0.9);
+      margin-top: 8px;
+      background: rgba(254, 245, 231, 0.92);
       border: 1px solid #F6DCAC;
       color: #8E550E;
       border-radius: 9px;
@@ -374,14 +463,37 @@
       line-height: 1.45;
     }
 
+    .ai-plan-restore {
+      display: none;
+      width: 100%;
+      border: 1px solid #D5E2FC;
+      background: #F4F7FF;
+      color: var(--primary);
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 11px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ai-plan-restore.show { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* Status Tabs */
     .status-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: #E8EDF5;
+      background: #E6ECF4;
       padding: 3px;
       border-radius: 13px;
-      margin-bottom: 11px;
+      margin-bottom: 10px;
       gap: 3px;
     }
 
@@ -389,7 +501,7 @@
       border: none;
       background: transparent;
       color: var(--text-sub);
-      padding: 7px 6px;
+      padding: 8px 6px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
@@ -408,45 +520,76 @@
     .tab-num {
       font-size: 11px;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
     .status-tab.active .tab-num { color: var(--primary); }
 
-    /* Filter + Sort Row */
-    .filter-row {
+    /* Clean Tools Row: Search + Sort */
+    .tools-row {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 9px;
+      min-height: 32px;
     }
 
-    .cat-bar {
+    .search-shell {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
       flex: 1;
+      min-width: 0;
     }
 
-    .cat-chip {
+    .search-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-sub);
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.14s;
+      transition: background 0.14s;
     }
-    .cat-chip.active {
-      background: var(--text);
-      color: #FFF;
-      border-color: var(--text);
+    .search-trigger:active { background: var(--surface-soft); }
+
+    .search-input-box {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid rgba(52, 104, 220, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .search-input-box.open { display: flex; }
+    .search-input-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .search-input-box input::placeholder {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .search-close-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
     }
 
     .sort-toggle {
@@ -463,7 +606,7 @@
       color: var(--text-muted);
       font-size: 11.5px;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -472,6 +615,38 @@
     .sort-btn.active {
       background: var(--primary-soft);
       color: var(--primary);
+    }
+
+    /* Full-width Clean Category Pills */
+    .cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s;
+    }
+    .cat-chip.zero {
+      opacity: 0.56;
+    }
+    .cat-chip.active {
+      opacity: 1;
+      background: var(--text);
+      color: #FFF;
+      border-color: var(--text);
     }
 
     /* Card-based Todo List */
@@ -484,15 +659,15 @@
     .todo-card {
       display: flex;
       align-items: flex-start;
-      gap: 11px;
+      gap: 2px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 15px;
-      padding: 13px 14px;
+      padding: 12px 14px 12px 6px;
       box-shadow: var(--shadow-xs);
       position: relative;
       overflow: hidden;
-      transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+      transition: transform 0.12s, box-shadow 0.18s, border-color 0.18s, background 0.3s;
     }
     .todo-card:active { transform: scale(0.992); }
     .todo-card.high-card::before {
@@ -512,29 +687,44 @@
       background: var(--warn);
     }
     .todo-card.top-rank {
-      border-color: #D2E0FC;
-      box-shadow: 0 4px 14px rgba(52, 104, 220, 0.07);
+      border-color: rgba(52, 104, 220, 0.24);
+      box-shadow: 0 4px 14px rgba(52, 104, 220, 0.065);
+    }
+    .todo-card.just-updated {
+      border-color: rgba(52, 104, 220, 0.55);
+      background: #F4F8FF;
+      box-shadow: 0 6px 20px rgba(52, 104, 220, 0.12);
     }
 
-    .check-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1.8px solid #C5CFDC;
-      background: #FFF;
+    /* Enlarged 40x40 invisible hit area for effortless mobile tapping */
+    .check-hit {
+      width: 40px;
+      height: 40px;
+      margin: -9px 0 -9px 0;
+      border: none;
+      background: transparent;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      margin-top: 1px;
       padding: 0;
+    }
+    .check-ring {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      border: 1.8px solid #C3CDDA;
+      background: #FFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: all 0.16s;
     }
-    .check-btn:active { transform: scale(0.86); }
-    .check-btn.high { border-color: var(--danger); }
-    .check-btn.waiting { border-color: var(--warn); border-style: dashed; }
-    .check-btn.checked {
+    .check-hit:active .check-ring { transform: scale(0.84); }
+    .check-ring.high { border-color: var(--danger); }
+    .check-ring.waiting { border-color: var(--warn); border-style: dashed; }
+    .check-ring.checked {
       background: var(--accent);
       border-color: var(--accent);
       color: #FFF;
@@ -544,6 +734,7 @@
       flex: 1;
       min-width: 0;
       cursor: pointer;
+      padding-left: 2px;
     }
 
     .todo-title-row {
@@ -557,7 +748,7 @@
       font-size: 14.5px;
       font-weight: 600;
       color: var(--text);
-      line-height: 1.42;
+      line-height: 1.44;
       word-break: break-word;
     }
     .todo-card.done .todo-title {
@@ -569,7 +760,7 @@
     .rank-badge {
       font-size: 11px;
       font-weight: 800;
-      padding: 1px 7px;
+      padding: 1.5px 7px;
       border-radius: 999px;
       background: var(--surface-soft);
       color: var(--text-sub);
@@ -585,11 +776,15 @@
     .ai-reason-line {
       margin-top: 4px;
       font-size: 12px;
-      color: #4967AD;
+      color: #4665AC;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 4px;
-      line-height: 1.4;
+      line-height: 1.42;
+    }
+    .ai-reason-line svg {
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .todo-meta {
@@ -602,13 +797,12 @@
     }
 
     .meta-tag {
-      padding: 1.5px 7px;
+      padding: 1.5px 7.5px;
       border-radius: 6px;
       background: var(--surface-soft);
       color: var(--text-sub);
       font-weight: 600;
     }
-    /* Tasteful per-category tints */
     .cat-tint-0 { background: #ECF2FE; color: #2D5EC4; }
     .cat-tint-1 { background: #E7F6F5; color: #1A7A73; }
     .cat-tint-2 { background: #F3EEFE; color: #6B42C7; }
@@ -620,21 +814,25 @@
     .meta-tag.waiting { background: var(--warn-soft); color: var(--warn); }
     .meta-tag.overdue { background: var(--danger-soft); color: var(--danger); }
     .meta-tag.today { background: #FFF0E5; color: #C95B16; }
+    .meta-tag.done-time { background: #F1F4F9; color: var(--text-muted); font-weight: 500; }
 
     .todo-note {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      opacity: 0.85;
+      margin-top: 6px;
+      line-height: 1.45;
       display: -webkit-box;
-      -webkit-line-clamp: 1;
+      -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      word-break: break-word;
     }
 
     /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 50px 24px;
+      padding: 46px 24px;
       color: var(--text-muted);
       background: var(--surface);
       border: 1px solid var(--border);
@@ -644,7 +842,7 @@
       font-size: 14.5px;
       font-weight: 700;
       color: var(--text-sub);
-      margin-top: 8px;
+      margin-top: 10px;
       margin-bottom: 4px;
     }
     .empty-sub { font-size: 12.5px; }
@@ -654,6 +852,8 @@
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
       z-index: 60;
       display: none;
       align-items: flex-end;
@@ -664,15 +864,15 @@
     .sheet {
       width: 100%;
       max-width: 560px;
-      max-height: 88vh;
+      max-height: 88dvh;
       overflow-y: auto;
       background: var(--surface);
       border-radius: 22px 22px 0 0;
-      padding: 14px 18px calc(24px + var(--safe-bottom));
-      animation: slideUp 0.16s ease-out;
+      padding: 12px 18px calc(24px + var(--safe-bottom));
+      animation: slideUp 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0.7; }
+      from { transform: translateY(28px); opacity: 0.6; }
       to { transform: translateY(0); opacity: 1; }
     }
 
@@ -684,13 +884,13 @@
       margin: 0 auto 14px;
     }
 
-    .field { margin-bottom: 13px; }
+    .field { margin-bottom: 14px; }
     .field label {
       display: block;
       font-size: 12px;
       font-weight: 600;
       color: var(--text-sub);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .field input[type="text"],
     .field input[type="password"],
@@ -699,9 +899,9 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 11px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--bg);
-      font-size: 14px;
+      font-size: 16px; /* prevents iOS zoom */
       color: var(--text);
       outline: none;
       transition: border-color 0.15s, background 0.15s;
@@ -710,7 +910,12 @@
       border-color: var(--primary);
       background: #FFF;
     }
-    .field textarea { min-height: 76px; resize: vertical; }
+    .field textarea {
+      min-height: 76px;
+      max-height: 220px;
+      resize: none;
+      line-height: 1.5;
+    }
 
     .pill-group {
       display: flex;
@@ -718,19 +923,25 @@
       gap: 6px;
     }
     .select-pill {
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--text-sub);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.14s;
     }
     .select-pill.active {
       background: var(--text);
       color: #FFF;
       border-color: var(--text);
+    }
+    .select-pill.date-active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(52, 104, 220, 0.35);
     }
 
     /* Passcode Gate */
@@ -756,16 +967,24 @@
       box-shadow: var(--shadow-md);
       border: 1px solid var(--border);
     }
+    .gate-card.shake {
+      animation: shake 0.34s ease-in-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
 
-    /* Toast */
+    /* Interactive Toast with optional Undo */
     .toast {
       position: fixed;
-      bottom: calc(28px + var(--safe-bottom));
+      bottom: calc(24px + var(--safe-bottom));
       left: 50%;
-      transform: translateX(-50%) translateY(8px);
-      background: rgba(22, 28, 36, 0.92);
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(22, 28, 36, 0.94);
       color: #FFF;
-      padding: 9px 16px;
+      padding: 9px 15px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
@@ -773,21 +992,38 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s;
-      max-width: 88vw;
-      text-align: center;
+      max-width: 90vw;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .toast-undo {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #9DC1FF;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <!-- Private Passcode Gate -->
   <div id="passcodeGate" class="gate">
-    <div class="gate-card">
+    <div id="gateCard" class="gate-card">
       <img src="./icon.svg" alt="icon" style="width:54px;height:54px;border-radius:15px;margin-bottom:12px;box-shadow:0 6px 16px rgba(52,104,220,0.22);" />
       <h2 id="gateTitle" style="margin:0 0 4px;font-size:18px;">AI 待办管家</h2>
       <p style="margin:0 0 16px;font-size:12.5px;color:var(--text-sub);">私人待办空间 · 本机输一次暗号永久记住</p>
       <div class="field">
-        <input id="gateInput" type="password" placeholder="输入访问暗号" style="text-align:center;letter-spacing:4px;font-size:16px;" />
+        <input id="gateInput" type="password" autocomplete="one-time-code" placeholder="输入访问暗号" style="text-align:center;letter-spacing:4px;" />
       </div>
       <button id="gateSubmit" class="btn-primary" type="button">解锁进入</button>
     </div>
@@ -807,26 +1043,30 @@
           </div>
         </div>
         <div class="header-actions">
-          <button id="aiRankBtn" class="ai-rank-btn" type="button">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <button id="aiRankBtn" class="ai-rank-btn" type="button" aria-label="AI智能分析排序">
+            <svg id="aiRankIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
             <span id="aiRankBtnText">AI 智排</span>
           </button>
-          <button id="refreshBtn" class="icon-circle-btn" type="button" title="刷新同步" aria-label="刷新">
+          <button id="refreshBtn" class="icon-circle-btn" type="button" title="刷新同步" aria-label="刷新同步">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </button>
         </div>
       </div>
 
-      <div class="progress-strip">
-        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
-        <span id="progressText" class="progress-text">0/0 已完成</span>
+      <!-- Compact Today Summary Strip -->
+      <div class="summary-strip">
+        <div id="summaryLeft" class="summary-left"></div>
+        <span id="summaryRight" class="summary-right">今日已完成 0</span>
       </div>
     </header>
 
     <main class="main">
       <!-- Natural Language AI Command Input -->
       <section class="ai-box">
-        <textarea id="aiInput" class="ai-input" rows="2" placeholder="像发消息一样说待办：周四前改完广船预算、等程博回复指标、报销单弄好了帮我划掉..."></textarea>
+        <div class="ai-input-wrap">
+          <textarea id="aiInput" class="ai-input" rows="2" placeholder="像发消息一样说待办：周四前改完广船预算、等程博回复指标、报销单弄好了帮我划掉..."></textarea>
+          <button id="aiClearBtn" class="ai-clear-btn" type="button" aria-label="清空输入">×</button>
+        </div>
         <div class="ai-box-bar">
           <span class="ai-hint">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
@@ -844,7 +1084,7 @@
       <!-- AI Command Reply Feedback -->
       <div id="aiReplyBar" class="ai-reply">
         <div id="aiReplyText"></div>
-        <button id="closeAiReply" class="ai-reply-close" type="button" aria-label="关闭">×</button>
+        <button id="closeAiReply" class="ai-reply-close" type="button" aria-label="关闭提示">×</button>
       </div>
 
       <!-- AI Priority Strategy Banner -->
@@ -854,11 +1094,20 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
             AI 智排建议
           </span>
-          <button id="closeAiPlan" class="btn-ghost" type="button" style="padding:2px 8px;font-size:11px;">收起</button>
+          <button id="closeAiPlan" class="btn-ghost" type="button" style="padding:2px 9px;font-size:11px;">收起</button>
         </div>
         <div id="aiPlanSummary" class="ai-plan-summary"></div>
         <div id="aiPlanWaiting" class="ai-plan-waiting" style="display:none;"></div>
       </section>
+
+      <!-- Restore AI Plan Pill (visible when plan exists but is collapsed) -->
+      <button id="aiPlanRestore" class="ai-plan-restore" type="button">
+        <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <span id="aiPlanRestoreText">查看 AI 智排建议</span>
+        </span>
+        <span style="flex-shrink:0;opacity:.75;">展开</span>
+      </button>
 
       <!-- Status Tabs -->
       <div class="status-tabs" id="statusTabs">
@@ -867,14 +1116,27 @@
         <button type="button" class="status-tab" data-status="done">已完成 <span id="cntDone" class="tab-num">0</span></button>
       </div>
 
-      <!-- Category Filters + Sort Mode Toggle -->
-      <div class="filter-row">
-        <div id="catBar" class="cat-bar"></div>
+      <!-- Tools Row: Compact Search + Sort Mode -->
+      <div class="tools-row">
+        <div class="search-shell">
+          <button id="searchTrigger" class="search-trigger" type="button" aria-label="搜索待办">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>搜索</span>
+          </button>
+          <div id="searchInputBox" class="search-input-box">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8E9AA9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" placeholder="搜索标题或备注..." />
+            <button id="searchCloseBtn" class="search-close-btn" type="button" aria-label="关闭搜索">×</button>
+          </div>
+        </div>
         <div id="sortToggle" class="sort-toggle">
-          <button type="button" class="sort-btn" data-sort="ai">AI排</button>
-          <button type="button" class="sort-btn active" data-sort="due">时间</button>
+          <button type="button" class="sort-btn" data-sort="ai">AI智排</button>
+          <button type="button" class="sort-btn active" data-sort="due">按时间</button>
         </div>
       </div>
+
+      <!-- Full-width Clean Category Pills -->
+      <div id="catBar" class="cat-bar"></div>
 
       <!-- Todo Cards -->
       <div id="todoListWrap"></div>
@@ -883,11 +1145,11 @@
 
   <!-- Manual Add / Edit Todo Sheet -->
   <div id="editModal" class="modal-backdrop">
-    <div class="sheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
       <div class="sheet-handle"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <h3 id="editModalTitle" style="margin:0;font-size:16px;">新建待办</h3>
-        <button id="closeEditModal" class="btn-ghost" type="button" style="padding:4px 10px;font-size:12px;">取消</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <h3 id="editModalTitle" style="margin:0;font-size:16.5px;">新建待办</h3>
+        <button id="closeEditModal" class="btn-ghost" type="button" style="padding:4px 11px;font-size:12.5px;">取消</button>
       </div>
 
       <form id="todoForm">
@@ -922,7 +1184,7 @@
         <div class="field">
           <label for="fDueDate">截止日期（选填）</label>
           <input id="fDueDate" type="date" />
-          <div class="pill-group" style="margin-top:7px;">
+          <div id="quickDateGroup" class="pill-group" style="margin-top:8px;">
             <button type="button" class="select-pill quick-date" data-offset="0">今天</button>
             <button type="button" class="select-pill quick-date" data-offset="1">明天</button>
             <button type="button" class="select-pill quick-date" data-offset="3">3天后</button>
@@ -936,7 +1198,7 @@
           <textarea id="fNote" placeholder="补充细节、联系人或进展"></textarea>
         </div>
 
-        <div style="display:flex;gap:8px;margin-top:14px;">
+        <div style="display:flex;gap:9px;margin-top:16px;">
           <button id="deleteTodoBtn" class="btn-danger" type="button" style="display:none;">删除</button>
           <button id="saveTodoBtn" class="btn-primary" type="submit" style="flex:1;">保存</button>
         </div>
@@ -944,7 +1206,11 @@
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- Interactive Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" class="toast-undo" type="button" style="display:none;">撤销</button>
+  </div>
 
   <script src="./config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -964,7 +1230,8 @@
         local: 'ai_todo_local_v1',
         unlocked: 'ai_todo_unlocked_v1',
         aiRank: 'ai_todo_rank_v1',
-        sortMode: 'ai_todo_sort_v1'
+        sortMode: 'ai_todo_sort_v1',
+        planCollapsed: 'ai_todo_plan_collapsed_v1'
       };
 
       const state = {
@@ -973,8 +1240,11 @@
         todos: [],
         activeStatus: 'todo',
         activeCategory: '全部',
+        searchQuery: '',
         sortMode: 'due', // 'ai' | 'due'
         aiRank: { orderedIds: [], reasons: {}, summary: '', waiting_tip: '' },
+        planCollapsed: false,
+        recentIds: new Set(),
         editingId: null,
         fCategory: cfg.CATEGORIES[0] || '科研',
         fStatus: 'todo',
@@ -996,13 +1266,19 @@
         try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
       }
 
+      // Interactive Toast with optional Undo action
       let toastTimer = null;
-      function showToast(msg) {
-        const el = $('toast');
-        el.textContent = msg;
-        el.classList.add('show');
+      let toastUndoHandler = null;
+      function showToast(msg, undoFn = null) {
+        $('toastText').textContent = msg;
+        toastUndoHandler = typeof undoFn === 'function' ? undoFn : null;
+        $('toastUndoBtn').style.display = toastUndoHandler ? 'inline-block' : 'none';
+        $('toast').classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+        toastTimer = setTimeout(() => {
+          $('toast').classList.remove('show');
+          toastUndoHandler = null;
+        }, undoFn ? 3600 : 2300);
       }
 
       function todayStr(offsetDays = 0) {
@@ -1019,20 +1295,62 @@
         return ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][d.getDay()];
       }
 
-      function formatDueBadge(dueStr, status) {
-        if (!dueStr) return null;
-        if (status === 'done') return { text: dueStr.slice(5), cls: '' };
+      function diffDaysFromToday(dateStr) {
+        if (!dateStr) return null;
+        const parts = String(dateStr).split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
         const today = new Date();
         today.setHours(0, 0, 0, 0);
+        const target = new Date(parts[0], parts[1] - 1, parts[2]);
+        return Math.round((target - today) / 86400000);
+      }
+
+      function formatDueBadge(dueStr, status) {
+        if (!dueStr) return null;
+        if (status === 'done') return null;
+        const diff = diffDaysFromToday(dueStr);
+        if (diff === null) return { text: dueStr, cls: '' };
         const parts = dueStr.split('-').map(Number);
-        if (parts.length !== 3) return { text: dueStr, cls: '' };
         const due = new Date(parts[0], parts[1] - 1, parts[2]);
-        const diff = Math.round((due - today) / 86400000);
         if (diff < 0) return { text: `逾期 ${Math.abs(diff)} 天`, cls: 'overdue' };
         if (diff === 0) return { text: '今天到期', cls: 'today' };
         if (diff === 1) return { text: '明天', cls: 'today' };
         if (diff <= 7) return { text: `${diff}天后 · 周${['日','一','二','三','四','五','六'][due.getDay()]}`, cls: '' };
         return { text: `${parts[1]}/${parts[2]}`, cls: '' };
+      }
+
+      function formatWaitingDays(createdAt) {
+        if (!createdAt) return null;
+        const created = new Date(createdAt);
+        if (isNaN(created.getTime())) return null;
+        const days = Math.max(0, Math.floor((Date.now() - created.getTime()) / 86400000));
+        if (days === 0) return { text: '今日发出', cls: 'waiting' };
+        if (days >= 3) return { text: `已等 ${days} 天 · 可催办`, cls: 'today' };
+        return { text: `已等 ${days} 天`, cls: 'waiting' };
+      }
+
+      function formatDoneDate(completedAt, createdAt) {
+        const raw = completedAt || createdAt;
+        if (!raw) return '';
+        const d = new Date(raw);
+        if (isNaN(d.getTime())) return '';
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const dStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const diff = Math.round((todayStart - dStart) / 86400000);
+        if (diff === 0) return '今天完成';
+        if (diff === 1) return '昨天完成';
+        return `${d.getMonth() + 1}/${d.getDate()} 完成`;
+      }
+
+      function isCompletedToday(t) {
+        if (t.status !== 'done') return false;
+        const raw = t.completed_at || t.created_at;
+        if (!raw) return false;
+        const d = new Date(raw);
+        if (isNaN(d.getTime())) return false;
+        const now = new Date();
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
       }
 
       function genId() {
@@ -1046,17 +1364,43 @@
         return idx >= 0 ? `cat-tint-${idx % 5}` : '';
       }
 
+      function markRecent(ids) {
+        if (!ids || ids.length === 0) return;
+        ids.forEach(id => state.recentIds.add(id));
+        setTimeout(() => {
+          ids.forEach(id => state.recentIds.delete(id));
+          ids.forEach(id => {
+            const el = document.querySelector(`.todo-card[data-id="${CSS.escape(id)}"]`);
+            if (el) el.classList.remove('just-updated');
+          });
+        }, 2600);
+      }
+
+      function switchStatusTab(nextStatus) {
+        state.activeStatus = nextStatus;
+        $('statusTabs').querySelectorAll('.status-tab').forEach(b => {
+          b.classList.toggle('active', b.dataset.status === nextStatus);
+        });
+      }
+
       // Passcode Gate
       function initGate() {
         const code = String(cfg.PASSCODE || '').trim();
         if (!code || localStorage.getItem(KEYS.unlocked) === code) return;
         $('gateTitle').textContent = cfg.APP_NAME;
+        if (/^\d+$/.test(code)) {
+          $('gateInput').setAttribute('inputmode', 'numeric');
+        }
         $('passcodeGate').classList.add('open');
         const verify = () => {
           if ($('gateInput').value.trim() === code) {
             localStorage.setItem(KEYS.unlocked, code);
             $('passcodeGate').classList.remove('open');
           } else {
+            const card = $('gateCard');
+            card.classList.remove('shake');
+            void card.offsetWidth;
+            card.classList.add('shake');
             showToast('暗号不对');
             $('gateInput').value = '';
             $('gateInput').focus();
@@ -1072,6 +1416,8 @@
         if (savedRank && Array.isArray(savedRank.orderedIds)) {
           state.aiRank = savedRank;
         }
+        state.planCollapsed = localStorage.getItem(KEYS.planCollapsed) === '1';
+
         const savedSort = localStorage.getItem(KEYS.sortMode);
         if (savedSort === 'ai' && state.aiRank.orderedIds.length > 0) {
           state.sortMode = 'ai';
@@ -1101,6 +1447,7 @@
       async function fetchTodos(silent = false) {
         if (state.mode === 'cloud') {
           $('syncDot').classList.add('syncing');
+          $('refreshBtn').classList.add('spinning');
           try {
             const { data, error } = await state.sb
               .from('todos')
@@ -1115,6 +1462,7 @@
             showToast('同步失败：' + (err.message || '请检查建表与网络'));
           } finally {
             $('syncDot').classList.remove('syncing');
+            $('refreshBtn').classList.remove('spinning');
           }
         } else {
           state.todos = loadJSON(KEYS.local, []);
@@ -1224,9 +1572,15 @@
         let data = {};
         try { data = await res.json(); } catch {}
         if (!res.ok) {
-          throw new Error(data.error || data.message || `请求失败 (${res.status})，请确认 ai-todo 云函数已更新部署`);
+          throw new Error(data.error || data.message || `请求失败 (${res.status})，请确认 ai-todo 云函数已部署`);
         }
         return data.result || {};
+      }
+
+      function syncInputUi() {
+        const hasVal = $('aiInput').value.trim().length > 0;
+        $('aiClearBtn').classList.toggle('show', hasVal);
+        $('aiSendBtn').classList.toggle('ready', hasVal);
       }
 
       async function handleAiCommand() {
@@ -1239,22 +1593,29 @@
         const btn = $('aiSendBtn');
         const txt = $('aiSendText');
         btn.disabled = true;
-        txt.textContent = '处理中...';
+        txt.innerHTML = '<span class="spinner"></span> 处理中';
         try {
           const res = await callAiTodo({ action: 'command', message: msg });
           const ops = Array.isArray(res.operations) ? res.operations : [];
           let cAdd = 0, cDone = 0, cUpd = 0, cDel = 0;
+          const touchedIds = [];
+          let createdStatus = null;
 
           for (const op of ops) {
             if (op.op === 'create' && op.title) {
-              await createTodo(op);
-              cAdd++;
+              const row = await createTodo(op);
+              if (row) {
+                cAdd++;
+                touchedIds.push(row.id);
+                if (!createdStatus) createdStatus = row.status;
+              }
             } else if (op.op === 'complete' && op.id && state.todos.some(t => t.id === op.id)) {
               await updateTodo(op.id, { status: 'done' });
               cDone++;
             } else if (op.op === 'update' && op.id && state.todos.some(t => t.id === op.id)) {
               await updateTodo(op.id, op);
               cUpd++;
+              touchedIds.push(op.id);
             } else if (op.op === 'delete' && op.id && state.todos.some(t => t.id === op.id)) {
               await deleteTodo(op.id);
               cDel++;
@@ -1262,7 +1623,15 @@
           }
 
           $('aiInput').value = '';
-          autoGrow($('aiInput'));
+          autoGrow($('aiInput'), 160);
+          syncInputUi();
+
+          // Auto-switch away from Done tab if user just created an active task
+          if (createdStatus && createdStatus !== 'done' && state.activeStatus === 'done') {
+            switchStatusTab(createdStatus);
+          }
+
+          markRecent(touchedIds);
           renderAll();
 
           const parts = [];
@@ -1291,7 +1660,8 @@
         const btn = $('aiRankBtn');
         const txt = $('aiRankBtnText');
         btn.disabled = true;
-        txt.textContent = '分析排序中...';
+        $('aiRankIcon').style.display = 'none';
+        txt.innerHTML = '<span class="spinner" style="vertical-align:-2px;margin-right:4px;"></span>智排中';
         try {
           const r = await callAiTodo({ action: 'prioritize' });
           const ranked = Array.isArray(r.ranked) ? r.ranked : [];
@@ -1310,7 +1680,6 @@
             }
           });
 
-          // Sync updated priorities back to Supabase in parallel
           if (priorityUpdates.length > 0) {
             await Promise.all(priorityUpdates.map(u => updateTodo(u.id, { priority: u.priority })));
           }
@@ -1323,29 +1692,43 @@
           };
           saveJSON(KEYS.aiRank, state.aiRank);
 
+          state.planCollapsed = false;
+          localStorage.setItem(KEYS.planCollapsed, '0');
           state.sortMode = 'ai';
           localStorage.setItem(KEYS.sortMode, 'ai');
           if (state.activeStatus === 'done') {
-            state.activeStatus = 'todo';
-            $('statusTabs').querySelectorAll('.status-tab').forEach(b => b.classList.toggle('active', b.dataset.status === 'todo'));
+            switchStatusTab('todo');
           }
 
-          renderAiPlanBanner(true);
           renderAll();
           showToast(`已完成智能排序${priorityUpdates.length ? `，更新了 ${priorityUpdates.length} 条优先级` : ''}`);
         } catch (err) {
           showToast(err.message || 'AI 智排失败');
         } finally {
           btn.disabled = false;
+          $('aiRankIcon').style.display = '';
           txt.textContent = 'AI 智排';
         }
       }
 
-      function renderAiPlanBanner(forceShow = false) {
+      function hasActiveAiPlan() {
+        const hasText = Boolean(state.aiRank.summary || state.aiRank.waiting_tip);
+        if (!hasText) return false;
+        const activeIdSet = new Set(state.todos.filter(t => t.status !== 'done').map(t => t.id));
+        if (activeIdSet.size === 0) return false;
+        if (state.aiRank.orderedIds.length > 0) {
+          return state.aiRank.orderedIds.some(id => activeIdSet.has(id));
+        }
+        return true;
+      }
+
+      function renderAiPlanBanner() {
         const card = $('aiPlanCard');
-        const hasInfo = Boolean(state.aiRank.summary || state.aiRank.waiting_tip);
-        if (!hasInfo) {
+        const restore = $('aiPlanRestore');
+        const valid = hasActiveAiPlan();
+        if (!valid) {
           card.classList.remove('show');
+          restore.classList.remove('show');
           return;
         }
         $('aiPlanSummary').textContent = state.aiRank.summary || '';
@@ -1355,8 +1738,14 @@
         } else {
           $('aiPlanWaiting').style.display = 'none';
         }
-        if (forceShow || state.sortMode === 'ai') {
+        $('aiPlanRestoreText').textContent = state.aiRank.summary || '查看 AI 智排建议';
+
+        if (state.planCollapsed) {
+          card.classList.remove('show');
+          restore.classList.add('show');
+        } else {
           card.classList.add('show');
+          restore.classList.remove('show');
         }
       }
 
@@ -1399,10 +1788,35 @@
         $('cntWaiting').textContent = waitArr.length;
         $('cntDone').textContent = doneArr.length;
 
-        const total = state.todos.length;
-        const pct = total > 0 ? Math.round((doneArr.length / total) * 100) : 0;
-        $('progressFill').style.width = `${pct}%`;
-        $('progressText').textContent = `${doneArr.length}/${total} 已完成`;
+        // Today Summary Strip (more meaningful than lifetime progress bar)
+        const activeArr = [...todoArr, ...waitArr];
+        let overdueCnt = 0;
+        let dueTodayCnt = 0;
+        activeArr.forEach(t => {
+          const d = diffDaysFromToday(t.due_date);
+          if (d !== null && d < 0) overdueCnt++;
+          else if (d === 0) dueTodayCnt++;
+        });
+
+        const pills = [];
+        if (overdueCnt > 0) {
+          pills.push(`<button type="button" class="sum-pill overdue" data-jump="todo">逾期 ${overdueCnt}</button>`);
+        }
+        if (dueTodayCnt > 0) {
+          pills.push(`<button type="button" class="sum-pill today" data-jump="todo">今日到期 ${dueTodayCnt}</button>`);
+        }
+        if (pills.length === 0) {
+          const calmText = activeArr.length === 0
+            ? '全部清空，状态很好'
+            : `进行中 ${todoArr.length} · 等待回复 ${waitArr.length}`;
+          pills.push(`<span class="sum-pill calm">${calmText}</span>`);
+        }
+        $('summaryLeft').innerHTML = pills.join('');
+
+        const doneTodayCnt = doneArr.filter(isCompletedToday).length;
+        $('summaryRight').textContent = doneTodayCnt > 0
+          ? `今日完成 ${doneTodayCnt}`
+          : `累计完成 ${doneArr.length}`;
 
         // Sort toggle UI
         $('sortToggle').style.display = state.activeStatus === 'done' ? 'none' : 'inline-flex';
@@ -1417,10 +1831,11 @@
         const cats = ['全部', ...cfg.CATEGORIES];
         $('catBar').innerHTML = cats.map(c => {
           const n = c === '全部' ? curPool.length : (catMap[c] || 0);
+          const isZero = c !== '全部' && n === 0;
           return `
-            <button type="button" class="cat-chip ${state.activeCategory === c ? 'active' : ''}" data-cat="${escapeHtml(c)}">
+            <button type="button" class="cat-chip ${state.activeCategory === c ? 'active' : ''} ${isZero ? 'zero' : ''}" data-cat="${escapeHtml(c)}">
               <span>${escapeHtml(c)}</span>
-              ${n > 0 ? `<span style="opacity:.7;font-size:11px;">${n}</span>` : ''}
+              ${n > 0 ? `<span style="opacity:.72;font-size:11px;font-variant-numeric:tabular-nums;">${n}</span>` : ''}
             </button>
           `;
         }).join('');
@@ -1430,23 +1845,30 @@
       const SPARKLE_MINI = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`;
 
       function renderList() {
+        const q = state.searchQuery.trim().toLowerCase();
         const filtered = state.todos.filter(t => {
           if (t.status !== state.activeStatus) return false;
           if (state.activeCategory !== '全部' && t.category !== state.activeCategory) return false;
+          if (q) {
+            const hay = `${t.title || ''} ${t.note || ''} ${t.category || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
           return true;
         });
 
         if (filtered.length === 0) {
-          const emptyMsg = state.activeStatus === 'todo'
-            ? ['暂无待办事项', '在上方输入框说一句话，AI 会自动帮你拆解记录']
-            : state.activeStatus === 'waiting'
-              ? ['没有等待回复的事项', '说“等某人回复某事”会自动归类到这里']
-              : ['还没有已完成记录', '勾掉的待办会自动归档在这里'];
+          const emptyMsg = q
+            ? ['没有找到匹配的待办', `换个关键词试试，或清除“${state.searchQuery}”`]
+            : state.activeStatus === 'todo'
+              ? ['暂无待办事项', '在上方输入框说一句话，AI 会自动帮你拆解记录']
+              : state.activeStatus === 'waiting'
+                ? ['没有等待回复的事项', '说“等某人回复某事”会自动归类到这里']
+                : ['还没有已完成记录', '勾掉的待办会自动归档在这里'];
           $('todoListWrap').innerHTML = `
             <div class="empty-state">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="m9 12 2 2 4-4"/></svg>
-              <div class="empty-title">${emptyMsg[0]}</div>
-              <div class="empty-sub">${emptyMsg[1]}</div>
+              <div class="empty-title">${escapeHtml(emptyMsg[0])}</div>
+              <div class="empty-sub">${escapeHtml(emptyMsg[1])}</div>
             </div>`;
           return;
         }
@@ -1458,16 +1880,21 @@
           <div class="todo-stack">
             ${sorted.map((t, idx) => {
               const isDone = t.status === 'done';
+              const isWaiting = t.status === 'waiting';
               const due = formatDueBadge(t.due_date, t.status);
-              const checkCls = isDone ? 'checked' : (t.status === 'waiting' ? 'waiting' : (t.priority === 'high' ? 'high' : ''));
-              const cardAccent = isDone ? 'done' : (t.status === 'waiting' ? 'waiting-card' : (t.priority === 'high' ? 'high-card' : ''));
+              const waitBadge = isWaiting ? formatWaitingDays(t.created_at) : null;
+              const doneLabel = isDone ? formatDoneDate(t.completed_at, t.created_at) : '';
+              const ringCls = isDone ? 'checked' : (isWaiting ? 'waiting' : (t.priority === 'high' ? 'high' : ''));
+              const cardAccent = isDone ? 'done' : (isWaiting ? 'waiting-card' : (t.priority === 'high' ? 'high-card' : ''));
               const isRanked = showAiRank && state.aiRank.orderedIds.includes(t.id);
               const rankNum = idx + 1;
               const aiReason = isRanked ? (state.aiRank.reasons[t.id] || '') : '';
+              const isRecent = state.recentIds.has(t.id);
+
               return `
-                <article class="todo-card ${cardAccent} ${isRanked && rankNum <= 3 ? 'top-rank' : ''}" data-id="${escapeHtml(t.id)}">
-                  <button type="button" class="check-btn ${checkCls}" data-act="toggle" aria-label="切换完成">
-                    ${isDone ? CHECK_SVG : ''}
+                <article class="todo-card ${cardAccent} ${isRanked && rankNum <= 3 ? 'top-rank' : ''} ${isRecent ? 'just-updated' : ''}" data-id="${escapeHtml(t.id)}">
+                  <button type="button" class="check-hit" data-act="toggle" aria-label="${isDone ? '移回待办' : '标记完成'}">
+                    <span class="check-ring ${ringCls}">${isDone ? CHECK_SVG : ''}</span>
                   </button>
                   <div class="todo-body" data-act="edit">
                     <div class="todo-title-row">
@@ -1479,8 +1906,9 @@
                       <span class="meta-tag ${catTintClass(t.category)}">${escapeHtml(t.category)}</span>
                       ${t.priority === 'high' && !isDone ? '<span class="meta-tag high">高优</span>' : ''}
                       ${t.priority === 'low' && !isDone ? '<span class="meta-tag low">不急</span>' : ''}
-                      ${t.status === 'waiting' ? '<span class="meta-tag waiting">等待回复</span>' : ''}
+                      ${waitBadge ? `<span class="meta-tag ${waitBadge.cls}">${escapeHtml(waitBadge.text)}</span>` : ''}
                       ${due ? `<span class="meta-tag ${due.cls}">${escapeHtml(due.text)}</span>` : ''}
+                      ${doneLabel ? `<span class="meta-tag done-time">${escapeHtml(doneLabel)}</span>` : ''}
                     </div>
                     ${t.note ? `<div class="todo-note">${escapeHtml(t.note)}</div>` : ''}
                   </div>
@@ -1493,16 +1921,31 @@
 
       function renderAll() {
         renderCountsAndHeader();
+        renderAiPlanBanner();
         renderList();
       }
 
       // Edit Modal
+      function syncQuickDatePills() {
+        const val = $('fDueDate').value;
+        $('quickDateGroup').querySelectorAll('.quick-date').forEach(btn => {
+          const off = btn.dataset.offset;
+          const matched = off !== 'clear' && val && val === todayStr(Number(off));
+          btn.classList.toggle('date-active', Boolean(matched));
+        });
+      }
+
       function renderFormPills() {
         $('fCategoryPills').innerHTML = cfg.CATEGORIES.map(c => `
           <button type="button" class="select-pill ${state.fCategory === c ? 'active' : ''}" data-fc="${escapeHtml(c)}">${escapeHtml(c)}</button>
         `).join('');
         $('fStatusPills').querySelectorAll('.select-pill').forEach(b => b.classList.toggle('active', b.dataset.st === state.fStatus));
         $('fPriorityPills').querySelectorAll('.select-pill').forEach(b => b.classList.toggle('active', b.dataset.pri === state.fPriority));
+      }
+
+      function closeEditModal() {
+        $('editModal').classList.remove('open');
+        document.body.classList.remove('modal-open');
       }
 
       function openEditModal(todo = null) {
@@ -1526,14 +1969,34 @@
           $('deleteTodoBtn').style.display = 'none';
         }
         renderFormPills();
+        syncQuickDatePills();
         $('editModal').classList.add('open');
-        setTimeout(() => $('fTitle').focus(), 100);
+        document.body.classList.add('modal-open');
+        autoGrow($('fNote'), 220);
+        // Only auto-focus title when creating a new task so mobile keyboard doesn't obscure existing item details
+        if (!todo) {
+          setTimeout(() => $('fTitle').focus(), 120);
+        }
       }
 
-      function autoGrow(el) {
+      function autoGrow(el, maxH = 160) {
         if (!el) return;
         el.style.height = 'auto';
-        el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+        el.style.height = Math.min(el.scrollHeight, maxH) + 'px';
+      }
+
+      function openSearchBox() {
+        $('searchTrigger').style.display = 'none';
+        $('searchInputBox').classList.add('open');
+        setTimeout(() => $('searchInput').focus(), 50);
+      }
+
+      function closeSearchBox() {
+        state.searchQuery = '';
+        $('searchInput').value = '';
+        $('searchInputBox').classList.remove('open');
+        $('searchTrigger').style.display = 'inline-flex';
+        renderList();
       }
 
       function bindEvents() {
@@ -1542,7 +2005,37 @@
         const now = new Date();
         $('todayLabel').textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${getWeekdayLabel(now)}`;
 
-        $('aiInput').addEventListener('input', (e) => autoGrow(e.target));
+        // Toast Undo button
+        $('toastUndoBtn').onclick = () => {
+          const fn = toastUndoHandler;
+          $('toast').classList.remove('show');
+          toastUndoHandler = null;
+          clearTimeout(toastTimer);
+          if (fn) fn();
+        };
+
+        // Summary strip quick jump
+        $('summaryLeft').addEventListener('click', (e) => {
+          const jump = e.target.closest('[data-jump]');
+          if (!jump) return;
+          switchStatusTab(jump.dataset.jump);
+          state.activeCategory = '全部';
+          state.sortMode = 'due';
+          localStorage.setItem(KEYS.sortMode, 'due');
+          renderAll();
+        });
+
+        // AI Input
+        $('aiInput').addEventListener('input', (e) => {
+          autoGrow(e.target, 160);
+          syncInputUi();
+        });
+        $('aiClearBtn').onclick = () => {
+          $('aiInput').value = '';
+          autoGrow($('aiInput'), 160);
+          syncInputUi();
+          $('aiInput').focus();
+        };
         $('aiInput').addEventListener('keydown', (e) => {
           if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
@@ -1552,20 +2045,39 @@
         $('aiSendBtn').onclick = handleAiCommand;
         $('closeAiReply').onclick = () => $('aiReplyBar').classList.remove('show');
 
+        // AI Plan collapse / restore
         $('aiRankBtn').onclick = handleAiPrioritize;
-        $('closeAiPlan').onclick = () => $('aiPlanCard').classList.remove('show');
+        $('closeAiPlan').onclick = () => {
+          state.planCollapsed = true;
+          localStorage.setItem(KEYS.planCollapsed, '1');
+          renderAiPlanBanner();
+        };
+        $('aiPlanRestore').onclick = () => {
+          state.planCollapsed = false;
+          localStorage.setItem(KEYS.planCollapsed, '0');
+          renderAiPlanBanner();
+        };
 
         $('refreshBtn').onclick = () => fetchTodos(false);
         $('manualAddBtn').onclick = () => openEditModal(null);
 
+        // Status tabs
         $('statusTabs').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-status]');
           if (!btn) return;
-          state.activeStatus = btn.dataset.status;
-          $('statusTabs').querySelectorAll('.status-tab').forEach(b => b.classList.toggle('active', b === btn));
+          switchStatusTab(btn.dataset.status);
           renderAll();
         });
 
+        // Search
+        $('searchTrigger').onclick = openSearchBox;
+        $('searchCloseBtn').onclick = closeSearchBox;
+        $('searchInput').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderList();
+        });
+
+        // Categories
         $('catBar').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-cat]');
           if (!btn) return;
@@ -1573,6 +2085,7 @@
           renderAll();
         });
 
+        // Sort toggle
         $('sortToggle').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-sort]');
           if (!btn) return;
@@ -1586,6 +2099,7 @@
           renderAll();
         });
 
+        // Todo card toggle (with Undo) & edit
         $('todoListWrap').addEventListener('click', async (e) => {
           const card = e.target.closest('.todo-card');
           const actEl = e.target.closest('[data-act]');
@@ -1595,11 +2109,20 @@
           if (!todo) return;
 
           if (actEl.dataset.act === 'toggle') {
-            const nextStatus = todo.status === 'done' ? 'todo' : 'done';
+            const prevStatus = todo.status;
+            const nextStatus = prevStatus === 'done' ? 'todo' : 'done';
             try {
               await updateTodo(id, { status: nextStatus });
               renderAll();
-              showToast(nextStatus === 'done' ? '已完成' : '已移回待办');
+              showToast(nextStatus === 'done' ? '已完成' : '已移回待办', async () => {
+                try {
+                  await updateTodo(id, { status: prevStatus });
+                  renderAll();
+                  showToast('已撤销');
+                } catch (err) {
+                  showToast('撤销失败：' + (err.message || err));
+                }
+              });
             } catch (err) {
               showToast('更新失败：' + (err.message || err));
             }
@@ -1609,9 +2132,14 @@
         });
 
         // Edit Modal
-        $('closeEditModal').onclick = () => $('editModal').classList.remove('open');
+        $('closeEditModal').onclick = closeEditModal;
         $('editModal').addEventListener('click', (e) => {
-          if (e.target === $('editModal')) $('editModal').classList.remove('open');
+          if (e.target === $('editModal')) closeEditModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && $('editModal').classList.contains('open')) {
+            closeEditModal();
+          }
         });
         $('fCategoryPills').addEventListener('click', (e) => {
           const b = e.target.closest('[data-fc]');
@@ -1631,10 +2159,13 @@
           state.fPriority = b.dataset.pri;
           renderFormPills();
         });
+        $('fDueDate').addEventListener('change', syncQuickDatePills);
+        $('fNote').addEventListener('input', (e) => autoGrow(e.target, 220));
         document.querySelectorAll('.quick-date').forEach(btn => {
           btn.addEventListener('click', () => {
             const off = btn.dataset.offset;
             $('fDueDate').value = off === 'clear' ? '' : todayStr(Number(off));
+            syncQuickDatePills();
           });
         });
 
@@ -1643,7 +2174,7 @@
           if (!confirm('确定删除这条待办吗？')) return;
           try {
             await deleteTodo(state.editingId);
-            $('editModal').classList.remove('open');
+            closeEditModal();
             renderAll();
             showToast('已删除');
           } catch (err) {
@@ -1667,9 +2198,18 @@
               due_date: $('fDueDate').value || null,
               note: $('fNote').value.trim()
             };
-            if (state.editingId) await updateTodo(state.editingId, payload);
-            else await createTodo(payload);
-            $('editModal').classList.remove('open');
+            let targetId = state.editingId;
+            if (state.editingId) {
+              await updateTodo(state.editingId, payload);
+            } else {
+              const row = await createTodo(payload);
+              targetId = row && row.id;
+              if (row && row.status !== state.activeStatus) {
+                switchStatusTab(row.status);
+              }
+            }
+            closeEditModal();
+            if (targetId) markRecent([targetId]);
             renderAll();
             showToast(state.editingId ? '已保存修改' : '已添加待办');
           } catch (err) {
@@ -1691,7 +2231,7 @@
       initGate();
       initBackend();
       bindEvents();
-      renderAiPlanBanner(false);
+      renderAll();
       fetchTodos(true);
     })();
   </script>

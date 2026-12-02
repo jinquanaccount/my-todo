@@ -187,6 +187,12 @@ html, body { overflow-x:hidden; }
 .stat { display:inline-flex; align-items:baseline; gap:4px; padding:5px 10px; border-radius:999px; }
 .stat b { display:inline; font-size:14.5px; }
 .stat span { font-size:12.5px; }
+.stat.on { border-color:var(--text); background:var(--text); }
+.stat.on b, .stat.on span { color:var(--bg); }
+.stat.on.red { border-color:var(--red); background:var(--red-soft); }
+.stat.on.red b, .stat.on.red span { color:var(--red); }
+.stat.on.amber { border-color:var(--amber); background:var(--amber-soft); }
+.stat.on.amber b, .stat.on.amber span { color:var(--amber); }
 .list-h { display:flex; justify-content:space-between; align-items:center; margin:10px 4px 6px; font-size:12.5px; color:var(--muted); font-weight:600; }
 .list-h button { color:var(--brand); font-weight:650; font-size:13px; padding:4px 0 4px 10px; }
 .hero { padding:13px 15px 12px; border-radius:18px; margin-bottom:12px; }
@@ -318,7 +324,7 @@ const PRI = { high: 0, normal: 1, low: 2 };
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 
 const S = {
-  mode: 'local', sb: null, todos: [], tab: 'todo', cat: '全部', q: '',
+  mode: 'local', sb: null, todos: [], tab: 'todo', cat: '全部', q: '', dueFilter: null,
   sort: localStorage.getItem(K.sort) === 'ai' ? 'ai' : 'due',
   rank: load(K.rank, null) || { ids: [], reasons: {}, summary: '', waiting_tip: '', date: '' },
   prev: load(K.prev, {}), waitSince: load(K.waitSince, {}),
@@ -528,6 +534,7 @@ async function handleCommand() {
     }
     $('input').value = ''; growInput();
     if (firstStatus && firstStatus !== 'done' && S.tab !== firstStatus) S.tab = firstStatus;
+    if (touched.length) S.dueFilter = null;
     flash(touched); render();
     const parts = [nAdd && `新增 ${nAdd}`, nDone && `完成 ${nDone}`, nUpd && `修改 ${nUpd}`, nDel && `删除 ${nDel}`].filter(Boolean);
     showReply(res.reply || (parts.length ? '已处理' : '没识别出要做的操作，换个说法试试'), parts.join(' · '), undo);
@@ -574,6 +581,7 @@ async function handleFocus() {
     S.rank = { ids, reasons, summary: String(r.summary || '').trim(), waiting_tip: String(r.waiting_tip || '').trim(), date: todayStr() };
     save(K.rank, S.rank);
     S.sort = 'ai'; localStorage.setItem(K.sort, 'ai');
+    S.dueFilter = null;
     if (S.tab === 'done') S.tab = 'todo';
     render(); scrollTo({ top: 0, behavior: 'smooth' });
     toast(undo.length ? `已排好顺序，调整了 ${undo.length} 条优先级` : '已排好今天的顺序', undo.length ? async () => { await runUndo(undo); render(); toast('已恢复原优先级'); } : null);
@@ -608,7 +616,7 @@ function renderTop(c) {
     c.nudge ? { k: 'wait', n: c.nudge, l: '该催了', cls: 'amber' } : { k: 'wait', n: c.wait.length, l: '等回复', cls: '' },
     { k: 'done', n: c.doneToday, l: '今日完成', cls: 'green' }
   ];
-  $('stats').innerHTML = st.map(s => `<button type="button" class="stat ${s.n ? s.cls : 'zero'}" data-stat="${s.k}"><b>${s.n}</b><span>${esc(s.l)}</span></button>`).join('');
+  $('stats').innerHTML = st.map(s => `<button type="button" class="stat ${s.n ? s.cls : 'zero'} ${S.dueFilter === s.k ? 'on' : ''}" data-stat="${s.k}"><b>${s.n}</b><span>${esc(s.l)}</span></button>`).join('');
 }
 
 function renderHero() {
@@ -656,9 +664,11 @@ function groupHtml(title, list, cls, rankStart) {
 }
 function renderList(c) {
   $('nTodo').textContent = c.todo.length || ''; $('nWait').textContent = c.wait.length || ''; $('nDone').textContent = c.done.length || '';
-  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', !S.dueFilter && b.dataset.tab === S.tab));
 
-  const pool = S.tab === 'todo' ? c.todo : S.tab === 'waiting' ? c.wait : c.done;
+  const pool = S.dueFilter
+    ? [...c.todo, ...c.wait].filter(t => { const n = diffDays(t.due_date); return n !== null && (S.dueFilter === 'over' ? n < 0 : n === 0); })
+    : (S.tab === 'todo' ? c.todo : S.tab === 'waiting' ? c.wait : c.done);
   const catN = {}; pool.forEach(t => { catN[t.category] = (catN[t.category] || 0) + 1; });
   const cats = ['全部', ...CATS.filter(x => catN[x] || x === S.cat)];
   $('chips').hidden = cats.length <= 2 && S.cat === '全部';
@@ -667,6 +677,18 @@ function renderList(c) {
   const q = S.q.trim().toLowerCase();
   let list = pool.filter(t => (S.cat === '全部' || t.category === S.cat) && (!q || `${t.title} ${t.note || ''}`.toLowerCase().includes(q)));
   let html = '';
+  if (S.dueFilter) {
+    const label = S.dueFilter === 'over' ? '仅看逾期' : '仅看今天截止';
+    html += `<div class="list-h"><span>${label}（${list.length}）</span><button type="button" id="clearDue">显示全部</button></div>`;
+    if (list.length) {
+      html += groupHtml('', [...list].sort(byDue));
+    } else {
+      const msg = q ? ['没找到', `没有包含“${S.q}”的事项`] : S.dueFilter === 'over' ? ['没有逾期事项', '已全部清完，状态很好'] : ['今天没有截止事项', '可以按节奏推进其他待办'];
+      html += `<div class="list"><div class="empty"><b>${esc(msg[0])}</b>${esc(msg[1])}</div></div>`;
+    }
+    $('listWrap').innerHTML = html;
+    return;
+  }
   if (S.tab === 'todo') {
     const sorted = orderActive(list);
     const hasRank = S.rank.ids.some(id => c.todo.some(t => t.id === id));
@@ -750,12 +772,18 @@ function bind() {
 
   $('stats').addEventListener('click', e => {
     const k = e.target.closest('[data-stat]')?.dataset.stat; if (!k) return;
-    S.tab = k === 'wait' ? 'waiting' : k === 'done' ? 'done' : 'todo';
-    S.cat = '全部';
-    if (k === 'over' || k === 'today') { S.sort = 'due'; localStorage.setItem(K.sort, 'due'); }
+    if (k === 'over' || k === 'today') {
+      S.dueFilter = S.dueFilter === k ? null : k;
+      S.tab = 'todo';
+      S.cat = '全部';
+    } else {
+      S.dueFilter = null;
+      S.tab = k === 'wait' ? 'waiting' : 'done';
+      S.cat = '全部';
+    }
     render(); $('listTop').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('seg').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; S.cat = '全部'; S.doneLimit = 30; render(); });
+  $('seg').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; S.dueFilter = null; S.tab = b.dataset.tab; S.cat = '全部'; S.doneLimit = 30; render(); });
   $('chips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; S.cat = b.dataset.cat; render(); });
   $('searchBtn').onclick = () => { $('searchBox').hidden = false; $('searchInput').focus(); };
   $('searchClose').onclick = () => { $('searchBox').hidden = true; $('searchInput').value = ''; S.q = ''; render(); };
@@ -766,6 +794,7 @@ function bind() {
     const ed = e.target.closest('[data-edit]'); if (ed) { const t = S.todos.find(x => x.id === ed.dataset.edit); if (t) openSheet(t); return; }
     if (e.target.id === 'moreDone') { S.doneLimit += 30; render(); }
     if (e.target.id === 'sortToggle') { S.sort = aiOn() ? 'due' : 'ai'; localStorage.setItem(K.sort, S.sort); render(); }
+    if (e.target.id === 'clearDue') { S.dueFilter = null; S.cat = '全部'; render(); }
   });
 
   $('sheetCancel').onclick = closeSheet;
@@ -794,7 +823,7 @@ function bind() {
       const wasEdit = Boolean(S.editing);
       const row = wasEdit ? await updateTodo(S.editing, p) : await createTodo(p);
       closeSheet();
-      if (row) { flash([row.id]); if (!wasEdit && row.status !== S.tab) S.tab = row.status; }
+      if (row) { flash([row.id]); if (!wasEdit) { S.dueFilter = null; if (row.status !== S.tab) S.tab = row.status; } }
       render(); toast(wasEdit ? '已保存' : '已添加');
     } catch (err) { toast('保存失败：' + (err.message || err)); }
     finally { btn.disabled = false; btn.textContent = '保存'; }

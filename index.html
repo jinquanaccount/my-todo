@@ -44,9 +44,13 @@ body.lock { overflow:hidden; }
 .dot { width:7px; height:7px; border-radius:50%; background:var(--green); transition:opacity .2s; }
 .dot.local { background:var(--amber); }
 .dot.busy { opacity:.3; }
-.top-actions { display:flex; gap:8px; padding-top:2px; flex-shrink:0; }
-.focus-btn { height:38px; padding:0 14px; border-radius:12px; background:var(--text); color:var(--bg); font-weight:700; font-size:13.5px; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.top-actions { display:flex; gap:6px; padding-top:2px; flex-shrink:0; }
+.focus-btn { height:36px; padding:0 13px; border-radius:11px; background:var(--text); color:var(--bg); font-weight:700; font-size:13px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .focus-btn:disabled { opacity:.6; cursor:default; }
+.gantt-btn { height:36px; padding:0 12px; border-radius:11px; background:var(--card); color:var(--text); border:1px solid var(--line-2); font-weight:650; font-size:13px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; transition:background .13s, border-color .13s; }
+.gantt-btn:hover { border-color:var(--brand); color:var(--brand); }
+.gantt-btn:disabled { opacity:.6; cursor:default; }
+@media (max-width:400px) { .focus-btn, .gantt-btn { padding:0 9px; font-size:12.5px; } }
 @keyframes spin { to { transform:rotate(360deg); } }
 
 /* 统计 */
@@ -200,6 +204,93 @@ html, body { overflow-x:hidden; }
 .hero-note { -webkit-line-clamp:1; }
 .hero-foot { margin-top:10px; }
 .done-btn { height:36px; padding:0 15px; font-size:14px; }
+
+/* 并行执行甘特图弹窗 */
+.gantt-mask { position:fixed; inset:0; z-index:55; background:rgba(0,0,0,.46); backdrop-filter:blur(3px); display:flex; align-items:flex-end; justify-content:center; padding:0; }
+@media (min-width:680px) { .gantt-mask { align-items:center; padding:20px; } }
+.gantt-modal { width:100%; max-width:960px; max-height:92dvh; overflow-y:auto; background:var(--card); border-radius:22px 22px 0 0; padding:14px 16px calc(22px + var(--safe-b)); box-shadow:0 24px 60px rgba(0,0,0,.28); animation:up .2s ease-out; }
+@media (min-width:680px) { .gantt-modal { border-radius:20px; padding:18px 22px 22px; } }
+.gantt-h { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.gantt-h-l { min-width:0; }
+.gantt-h h3 { margin:0; font-size:17px; font-weight:750; display:flex; align-items:center; gap:7px; }
+.gantt-h-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+.gantt-h-acts { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.g-act { height:32px; padding:0 11px; border-radius:9px; font-size:12.5px; font-weight:650; background:var(--soft); color:var(--sub); display:inline-flex; align-items:center; gap:5px; }
+.g-act:hover { color:var(--text); }
+.g-act.pri { background:var(--brand-soft); color:var(--brand-ink); }
+.g-act:disabled { opacity:.6; cursor:default; }
+.gantt-banner { background:var(--soft); border-radius:13px; padding:10px 13px; margin-bottom:10px; }
+.gantt-head-txt { font-size:14px; font-weight:650; line-height:1.5; color:var(--text); }
+.gantt-gain { display:inline-flex; align-items:center; gap:5px; margin-top:5px; font-size:12px; font-weight:700; color:var(--green); background:var(--green-soft); padding:2px 9px; border-radius:999px; }
+.gantt-legend { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.g-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; background:var(--soft); color:var(--sub); border:1px solid transparent; transition:all .12s; }
+.g-chip.on { background:var(--text); color:var(--bg); }
+.g-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+/* 甘特图主体：左固定泳道 + 右可滑动时间轴 */
+.gantt-frame { display:flex; border:1px solid var(--line-2); border-radius:14px; overflow:hidden; background:var(--bg); margin-bottom:12px; }
+.gantt-lanes-col { width:76px; flex-shrink:0; background:var(--card); border-right:1px solid var(--line-2); z-index:2; }
+.gantt-corner { height:32px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:var(--muted); }
+.gantt-lane-lbl { border-bottom:1px solid var(--line); padding:8px 6px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:2px; }
+.gantt-lane-lbl:last-child { border-bottom:none; }
+.gantt-lane-lbl b { font-size:12.5px; font-weight:750; line-height:1.2; }
+.gantt-lane-lbl small { font-size:10.5px; color:var(--muted); line-height:1.15; }
+.gantt-lane-lbl.me b { color:var(--brand); }
+.gantt-lane-lbl.ai b { color:var(--green); }
+.gantt-lane-lbl.other b { color:var(--amber); }
+
+.gantt-scroll { flex:1; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.gantt-canvas { position:relative; min-width:620px; }
+.gantt-ruler { height:32px; display:flex; border-bottom:1px solid var(--line); background:var(--card); position:relative; }
+.gantt-hour { flex:1; font-size:11px; font-weight:650; color:var(--muted); padding:7px 0 0 5px; border-left:1px dashed var(--line); font-variant-numeric:tabular-nums; }
+.gantt-hour:first-child { border-left:none; }
+.gantt-tracks { position:relative; }
+.gantt-grid-bg { position:absolute; inset:0; display:flex; pointer-events:none; }
+.gantt-grid-bg > div { flex:1; border-left:1px dashed var(--line); }
+.gantt-grid-bg > div:first-child { border-left:none; }
+.gantt-now { position:absolute; top:0; bottom:0; width:2px; background:var(--red); z-index:4; pointer-events:none; opacity:.78; }
+.gantt-now::before { content:''; position:absolute; top:-4px; left:-3px; width:8px; height:8px; border-radius:50%; background:var(--red); }
+
+.gantt-lane-body { position:relative; border-bottom:1px solid var(--line); }
+.gantt-lane-body:last-child { border-bottom:none; }
+.gantt-lane-empty { position:absolute; inset:0; display:flex; align-items:center; padding-left:14px; font-size:12px; color:var(--muted); opacity:.7; pointer-events:none; }
+
+.g-bar { position:absolute; height:36px; border-radius:9px; padding:0 8px; display:flex; align-items:center; gap:5px; overflow:hidden; cursor:pointer; z-index:3; border:1.5px solid transparent; transition:transform .12s, opacity .15s, box-shadow .15s; text-align:left; }
+.g-bar:hover { transform:translateY(-1px); z-index:5; box-shadow:0 4px 12px rgba(0,0,0,.12); }
+.g-bar.me { background:var(--brand-soft); color:var(--brand-ink); border-color:rgba(79,70,229,.28); }
+.g-bar.ai { background:var(--green-soft); color:var(--green); border-color:rgba(21,128,61,.26); }
+.g-bar.other { background:var(--amber-soft); color:var(--amber); border-color:rgba(180,83,9,.26); }
+.g-bar.cross { border-style:dashed; border-right-width:3px; }
+.g-bar.sel { border-color:var(--text); box-shadow:0 0 0 2px var(--brand-soft); z-index:6; }
+.g-bar.rel { box-shadow:0 0 0 1.5px currentColor; z-index:5; }
+.g-bar.dim { opacity:.28; }
+.g-bar.done { opacity:.55; }
+.g-bar.done .g-bar-t { text-decoration:line-through; }
+.g-bar-t { font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0; }
+.g-bar-tag { font-size:10px; font-weight:750; opacity:.8; flex-shrink:0; white-space:nowrap; }
+
+/* 选中详情面板 */
+.g-detail { background:var(--soft); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+.g-detail-top { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+.g-pill { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:750; padding:2px 9px; border-radius:999px; }
+.g-pill.me { background:var(--brand-soft); color:var(--brand-ink); }
+.g-pill.ai { background:var(--green-soft); color:var(--green); }
+.g-pill.other { background:var(--amber-soft); color:var(--amber); }
+.g-detail-title { font-size:15.5px; font-weight:700; color:var(--text); margin:2px 0 4px; }
+.g-detail-meta { font-size:12.5px; color:var(--sub); line-height:1.55; }
+.g-deps { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+.g-dep-btn { font-size:11.5px; font-weight:650; padding:3px 9px; border-radius:8px; background:var(--card); border:1px solid var(--line-2); color:var(--sub); }
+.g-dep-btn:hover { border-color:var(--brand); color:var(--brand); }
+.g-copy-box { margin-top:9px; background:var(--card); border:1px solid var(--line-2); border-radius:11px; padding:9px 11px; }
+.g-copy-h { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px; font-size:11.5px; font-weight:700; color:var(--muted); }
+.g-copy-btn { padding:3px 10px; border-radius:7px; background:var(--brand); color:#fff; font-size:11.5px; font-weight:700; }
+.g-copy-txt { font-size:13px; line-height:1.55; color:var(--text); white-space:pre-wrap; word-break:break-word; }
+.g-detail-acts { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.g-deferred { font-size:12px; color:var(--muted); padding:6px 2px 0; line-height:1.65; }
+.g-deferred b { color:var(--sub); }
+.g-loading { text-align:center; padding:44px 16px; color:var(--sub); font-size:14px; }
+.g-loading b { display:block; margin-top:10px; color:var(--text); font-size:15px; }
+.g-loading small { display:block; margin-top:4px; color:var(--muted); font-size:12.5px; }
 </style>
 </head>
 <body>
@@ -219,6 +310,7 @@ html, body { overflow-x:hidden; }
       <div id="syncRow" class="date" title="点击重新同步"><span id="dot" class="dot"></span><span id="dateText"></span><small id="syncText"></small></div>
     </div>
     <div class="top-actions">
+      <button id="ganttBtn" class="gantt-btn" type="button"><span id="ganttIcon"></span><span id="ganttText">并行甘特图</span></button>
       <button id="focusBtn" class="focus-btn" type="button"><span id="focusIcon"></span><span id="focusText">今日聚焦</span></button>
     </div>
   </header>
@@ -300,6 +392,22 @@ html, body { overflow-x:hidden; }
   </form>
 </div>
 
+<div id="ganttMask" class="gantt-mask" hidden>
+  <div class="gantt-modal" role="dialog" aria-modal="true" aria-label="并行执行甘特图">
+    <div class="gantt-h">
+      <div class="gantt-h-l">
+        <h3>并行执行甘特图</h3>
+        <div id="ganttSub" class="gantt-h-sub">以我为核心 · 拆解今日并行流</div>
+      </div>
+      <div class="gantt-h-acts">
+        <button id="ganttRefreshBtn" class="g-act pri" type="button">重新排期</button>
+        <button id="ganttCloseBtn" class="g-act" type="button">关闭</button>
+      </div>
+    </div>
+    <div id="ganttBody"></div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastText"></span><button id="toastUndo" type="button" hidden>撤销</button><span class="pad"></span></div>
 
 <script src="./config.js"></script>
@@ -314,7 +422,7 @@ const cfg = Object.assign({
 const CATS = cfg.CATEGORIES;
 const K = {
   cache: 'ai_todo_cache_v1', local: 'ai_todo_local_v1', unlocked: 'ai_todo_unlocked_v1',
-  rank: 'ai_todo_rank_v1', sort: 'ai_todo_sort_v1', prev: 'ai_todo_prev_status_v1', waitSince: 'ai_todo_wait_since_v1'
+  rank: 'ai_todo_rank_v1', gantt: 'ai_todo_gantt_v1', sort: 'ai_todo_sort_v1', prev: 'ai_todo_prev_status_v1', waitSince: 'ai_todo_wait_since_v1'
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -327,6 +435,8 @@ const S = {
   mode: 'local', sb: null, todos: [], tab: 'todo', cat: '全部', q: '', dueFilter: null,
   sort: localStorage.getItem(K.sort) === 'ai' ? 'ai' : 'due',
   rank: load(K.rank, null) || { ids: [], reasons: {}, summary: '', waiting_tip: '', date: '' },
+  gantt: load(K.gantt, null),
+  ganttSel: '', ganttFilter: '', ganttLoading: false,
   prev: load(K.prev, {}), waitSince: load(K.waitSince, {}),
   flash: new Set(), editing: null, f: {}, doneLimit: 30, lastUndo: null
 };
@@ -381,6 +491,7 @@ function flash(ids) {
 const SVG = {
   check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
   spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+  gantt: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M8 12h12M6 18h9"/></svg>',
   send: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
 };
 /* ---------- 数据 ---------- */
@@ -588,6 +699,284 @@ async function handleFocus() {
   } catch (e) { toast(e.message || 'AI 分析失败'); }
   finally { b.disabled = false; $('focusIcon').innerHTML = SVG.spark; $('focusText').textContent = '今日聚焦'; }
 }
+
+/* ---------- 三泳道并行甘特图（以我为核心） ---------- */
+const GANTT_PALETTE = ['#4F46E5', '#0EA5E9', '#8B5CF6', '#EC4899', '#F97316', '#14B8A6'];
+const LANE_META = {
+  me: { name: '我亲自做', short: '🧑 我', sub: '串行主线' },
+  ai: { name: 'AI 智能体并行', short: '🤖 AI', sub: '智能体并行' },
+  other: { name: '他人协作 / 等待', short: '👥 协作', sub: '他人/等待' }
+};
+function parseHM(s, fb) {
+  const m = String(s || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return fb;
+  return Math.max(0, Math.min(24 * 60, Number(m[1]) * 60 + Number(m[2])));
+}
+function fmtHM(mins) {
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+function normalizeGantt(raw) {
+  let sh = Number(raw?.start_hour); if (!Number.isFinite(sh) || sh < 6 || sh > 20) sh = 9;
+  let eh = Number(raw?.end_hour); if (!Number.isFinite(eh) || eh <= sh + 2 || eh > 23) eh = Math.min(22, Math.max(18, sh + 5));
+  const minT = sh * 60, maxT = eh * 60;
+  const tasks = [];
+  const rawList = Array.isArray(raw?.tasks) ? raw.tasks : [];
+  rawList.forEach((it, idx) => {
+    if (!it || !it.title) return;
+    const lane = ['me', 'ai', 'other'].includes(it.lane) ? it.lane : 'me';
+    let s = parseHM(it.start, minT + idx * 20);
+    let e = parseHM(it.end, s + 30);
+    s = Math.max(minT, Math.min(maxT - 10, s));
+    e = Math.max(s + 10, Math.min(maxT, e));
+    if (it.cross_day) e = maxT;
+    tasks.push({
+      id: String(it.id || `b${idx + 1}`),
+      todo_id: String(it.todo_id || ''),
+      todo_title: String(it.todo_title || '').trim(),
+      lane,
+      title: String(it.title || '').trim(),
+      startMin: s,
+      endMin: e,
+      depends_on: Array.isArray(it.depends_on) ? it.depends_on.map(String) : [],
+      cross_day: Boolean(it.cross_day),
+      cross_day_label: String(it.cross_day_label || '').trim(),
+      detail: String(it.detail || '').trim(),
+      copy_text: String(it.copy_text || '').trim()
+    });
+  });
+  // Hard guardrail: ensure "me" lane is strictly serial (zero overlap!)
+  const meTasks = tasks.filter(t => t.lane === 'me').sort((a, b) => a.startMin - b.startMin);
+  let cursor = minT;
+  meTasks.forEach(t => {
+    const dur = Math.max(10, t.endMin - t.startMin);
+    if (t.startMin < cursor) {
+      t.startMin = Math.min(maxT - 10, cursor);
+      t.endMin = Math.min(maxT, Math.max(t.startMin + 10, t.startMin + dur));
+    }
+    cursor = t.endMin;
+  });
+  return {
+    date: todayStr(),
+    headline: String(raw?.headline || '').trim(),
+    parallel_gain: String(raw?.parallel_gain || '').trim(),
+    start_hour: sh,
+    end_hour: eh,
+    tasks,
+    deferred: Array.isArray(raw?.deferred) ? raw.deferred : []
+  };
+}
+function packTracks(list) {
+  const sorted = [...list].sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
+  const trackEnds = [];
+  const placed = sorted.map(item => {
+    let row = trackEnds.findIndex(endM => endM <= item.startMin);
+    if (row === -1) { row = trackEnds.length; trackEnds.push(item.endMin); }
+    else trackEnds[row] = item.endMin;
+    return { ...item, row };
+  });
+  return { placed, rows: Math.max(1, trackEnds.length) };
+}
+function openGanttModal(forceRegen) {
+  if (!activeTodos().length) { toast('当前没有未完成待办，不用排期'); return; }
+  $('ganttMask').hidden = false;
+  document.body.classList.add('lock');
+  const hasToday = S.gantt && S.gantt.date === todayStr() && Array.isArray(S.gantt.tasks) && S.gantt.tasks.length > 0;
+  if (!forceRegen && hasToday) {
+    if (!S.ganttSel || !S.gantt.tasks.some(x => x.id === S.ganttSel)) S.ganttSel = S.gantt.tasks[0].id;
+    renderGanttModal();
+  } else {
+    generateGantt();
+  }
+}
+function closeGanttModal() {
+  $('ganttMask').hidden = true;
+  if ($('sheetMask').hidden) document.body.classList.remove('lock');
+}
+async function generateGantt() {
+  if (S.ganttLoading) return;
+  S.ganttLoading = true;
+  $('ganttRefreshBtn').disabled = true;
+  $('ganttBtn').disabled = true;
+  $('ganttBody').innerHTML = `<div class="g-loading"><span class="spinner" style="width:22px;height:22px;border-width:2.5px"></span><b>正在为你拆解任务与并行排期…</b><small>以「我」为单线程核心，自动分流 AI 智能体并行任务与外部协作等待</small></div>`;
+  try {
+    const res = await callAi({ action: 'gantt', now_hour: new Date().getHours() });
+    const g = normalizeGantt(res);
+    if (!g.tasks.length) throw new Error('AI 未生成可排期步骤，请重试');
+    S.gantt = g;
+    S.ganttSel = g.tasks[0].id;
+    S.ganttFilter = '';
+    save(K.gantt, g);
+    renderGanttModal();
+  } catch (e) {
+    $('ganttBody').innerHTML = `<div class="g-loading"><b>排期生成失败</b><small>${esc(e.message || '请确认已将新版 ai-todo 云函数部署到 Supabase')}</small></div>`;
+    toast(e.message || '甘特图生成失败');
+  } finally {
+    S.ganttLoading = false;
+    $('ganttRefreshBtn').disabled = false;
+    $('ganttBtn').disabled = false;
+  }
+}
+function renderGanttModal() {
+  const g = S.gantt;
+  if (!g || !g.tasks || !g.tasks.length) return;
+  const d = new Date();
+  $('ganttSub').textContent = `${d.getMonth() + 1}月${d.getDate()}日 · ${String(g.start_hour).padStart(2, '0')}:00 – ${String(g.end_hour).padStart(2, '0')}:00 · 以「我」为单线程核心`;
+
+  // Group colors by original task (todo_id or todo_title)
+  const groupKeys = [];
+  const groupLabels = {};
+  g.tasks.forEach(t => {
+    const gk = t.todo_id || t.todo_title || t.title;
+    if (!groupKeys.includes(gk)) {
+      groupKeys.push(gk);
+      const realTodo = t.todo_id ? S.todos.find(x => x.id === t.todo_id) : null;
+      groupLabels[gk] = t.todo_title || (realTodo ? realTodo.title.slice(0, 12) : t.title.slice(0, 12));
+    }
+  });
+  const colorOf = gk => GANTT_PALETTE[Math.max(0, groupKeys.indexOf(gk)) % GANTT_PALETTE.length];
+
+  const minT = g.start_hour * 60, maxT = g.end_hour * 60, span = Math.max(60, maxT - minT);
+  const hours = [];
+  for (let h = g.start_hour; h < g.end_hour; h++) hours.push(h);
+
+  const byId = new Map(g.tasks.map(t => [t.id, t]));
+  const selTask = byId.get(S.ganttSel) || g.tasks[0];
+  if (selTask) S.ganttSel = selTask.id;
+  const relIds = new Set();
+  if (selTask) {
+    selTask.depends_on.forEach(id => relIds.add(id));
+    g.tasks.forEach(t => { if (t.depends_on.includes(selTask.id)) relIds.add(t.id); });
+  }
+
+  const laneOrder = ['me', 'ai', 'other'];
+  const packed = {};
+  laneOrder.forEach(ln => { packed[ln] = packTracks(g.tasks.filter(t => t.lane === ln)); });
+  const ROW_H = 44, PAD_Y = 8;
+  const laneH = ln => Math.max(54, packed[ln].rows * ROW_H + PAD_Y * 2);
+
+  // Current time line
+  const nowMin = d.getHours() * 60 + d.getMinutes();
+  const nowPct = (nowMin >= minT && nowMin <= maxT) ? ((nowMin - minT) / span) * 100 : -1;
+
+  const leftColHtml = `
+    <div class="gantt-lanes-col">
+      <div class="gantt-corner">泳道</div>
+      ${laneOrder.map(ln => `
+        <div class="gantt-lane-lbl ${ln}" style="height:${laneH(ln)}px">
+          <b>${LANE_META[ln].short}</b>
+          <small>${LANE_META[ln].sub}</small>
+        </div>`).join('')}
+    </div>`;
+
+  const lanesBodyHtml = laneOrder.map(ln => {
+    const p = packed[ln];
+    const barsHtml = p.placed.length ? p.placed.map(t => {
+      const leftPct = ((t.startMin - minT) / span) * 100;
+      const widthPct = Math.max(4.5, ((t.endMin - t.startMin) / span) * 100);
+      const gk = t.todo_id || t.todo_title || t.title;
+      const realTodo = t.todo_id ? S.todos.find(x => x.id === t.todo_id) : null;
+      const isDone = Boolean(realTodo && realTodo.status === 'done');
+      const isSel = selTask && selTask.id === t.id;
+      const isRel = relIds.has(t.id);
+      const isDim = S.ganttFilter && S.ganttFilter !== gk;
+      const cls = ['g-bar', ln, t.cross_day ? 'cross' : '', isSel ? 'sel' : '', isRel ? 'rel' : '', isDim ? 'dim' : '', isDone ? 'done' : ''].filter(Boolean).join(' ');
+      const tag = t.cross_day ? '跨天→' : (t.depends_on.length ? '↳' : '');
+      return `
+        <button type="button" class="${cls}" data-g-bar="${esc(t.id)}"
+          style="left:${leftPct.toFixed(2)}%;width:${Math.min(100 - leftPct, widthPct).toFixed(2)}%;top:${PAD_Y + t.row * ROW_H}px"
+          title="${esc(t.title)}（${fmtHM(t.startMin)}–${fmtHM(t.endMin)}）">
+          <span class="g-dot" style="background:${colorOf(gk)}"></span>
+          <span class="g-bar-t">${esc(t.title)}</span>
+          ${tag ? `<span class="g-bar-tag">${esc(tag)}</span>` : ''}
+        </button>`;
+    }).join('') : `<div class="gantt-lane-empty">本时段暂无${LANE_META[ln].name}事项</div>`;
+    return `<div class="gantt-lane-body" style="height:${laneH(ln)}px">${barsHtml}</div>`;
+  }).join('');
+
+  // Selected task detail inspector
+  let detailHtml = '';
+  if (selTask) {
+    const gk = selTask.todo_id || selTask.todo_title || selTask.title;
+    const realTodo = selTask.todo_id ? S.todos.find(x => x.id === selTask.todo_id) : null;
+    const isDone = Boolean(realTodo && realTodo.status === 'done');
+    const durMin = selTask.endMin - selTask.startMin;
+    const preds = selTask.depends_on.map(id => byId.get(id)).filter(Boolean);
+    const nexts = g.tasks.filter(t => t.depends_on.includes(selTask.id));
+    const depsHtml = (preds.length || nexts.length) ? `
+      <div class="g-deps">
+        ${preds.map(p => `<button type="button" class="g-dep-btn" data-g-bar="${esc(p.id)}">← 前置：${esc(p.title)}</button>`).join('')}
+        ${nexts.map(n => `<button type="button" class="g-dep-btn" data-g-bar="${esc(n.id)}">后续：${esc(n.title)} →</button>`).join('')}
+      </div>` : '';
+    const copyLabel = selTask.lane === 'ai' ? '给 AI 智能体的执行指令' : selTask.lane === 'other' ? '可直接发送的沟通 / 催办话术' : '关键检查点';
+    const copyBtnTxt = selTask.lane === 'ai' ? '复制指令' : selTask.lane === 'other' ? '复制话术' : '复制';
+    const copyHtml = selTask.copy_text ? `
+      <div class="g-copy-box">
+        <div class="g-copy-h"><span>${copyLabel}</span><button type="button" class="g-copy-btn" data-g-copy="${esc(selTask.id)}">${copyBtnTxt}</button></div>
+        <div class="g-copy-txt">${esc(selTask.copy_text)}</div>
+      </div>` : '';
+    const todoActsHtml = realTodo ? `
+      <div class="g-detail-acts">
+        <button type="button" class="g-act pri" data-g-toggle="${esc(realTodo.id)}">${isDone ? '移回未完成' : '✓ 标记原待办已完成'}</button>
+        <button type="button" class="g-act" data-g-edit="${esc(realTodo.id)}">编辑原待办</button>
+      </div>` : '';
+    detailHtml = `
+      <div class="g-detail">
+        <div class="g-detail-top">
+          <span class="g-pill ${selTask.lane}">${LANE_META[selTask.lane].short} · ${LANE_META[selTask.lane].name}</span>
+          <span style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums">
+            ${fmtHM(selTask.startMin)} – ${fmtHM(selTask.endMin)}（${durMin} 分钟）${selTask.cross_day ? ' · ' + esc(selTask.cross_day_label || '跨天等待') : ''}
+          </span>
+        </div>
+        <div class="g-detail-title">${esc(selTask.title)}</div>
+        <div class="g-detail-meta">
+          <span style="display:inline-flex;align-items:center;gap:5px;font-weight:650;color:var(--text)"><span class="g-dot" style="background:${colorOf(gk)}"></span>所属待办：${esc(realTodo ? realTodo.title : (selTask.todo_title || '综合调度'))}</span>
+          ${selTask.detail ? `<div style="margin-top:3px">${esc(selTask.detail)}</div>` : ''}
+        </div>
+        ${depsHtml}
+        ${copyHtml}
+        ${todoActsHtml}
+      </div>`;
+  }
+
+  const legendHtml = groupKeys.length > 1 ? `
+    <div class="gantt-legend">
+      <button type="button" class="g-chip ${!S.ganttFilter ? 'on' : ''}" data-g-filter="">全部任务</button>
+      ${groupKeys.map(gk => `
+        <button type="button" class="g-chip ${S.ganttFilter === gk ? 'on' : ''}" data-g-filter="${esc(gk)}">
+          <span class="g-dot" style="background:${colorOf(gk)}"></span>${esc(groupLabels[gk])}
+        </button>`).join('')}
+    </div>` : '';
+
+  const deferredHtml = (g.deferred && g.deferred.length) ? `
+    <div class="g-deferred">
+      <b>今日暂缓（不分散精力）：</b>${g.deferred.map(x => `${esc(x.title)}${x.reason ? `（${esc(x.reason)}）` : ''}`).join(' · ')}
+    </div>` : '';
+
+  $('ganttBody').innerHTML = `
+    ${(g.headline || g.parallel_gain) ? `
+      <div class="gantt-banner">
+        ${g.headline ? `<div class="gantt-head-txt">${esc(g.headline)}</div>` : ''}
+        ${g.parallel_gain ? `<div class="gantt-gain">⚡ ${esc(g.parallel_gain)}</div>` : ''}
+      </div>` : ''}
+    ${legendHtml}
+    <div class="gantt-frame">
+      ${leftColHtml}
+      <div class="gantt-scroll">
+        <div class="gantt-canvas">
+          <div class="gantt-ruler">${hours.map(h => `<div class="gantt-hour">${String(h).padStart(2, '0')}:00</div>`).join('')}</div>
+          <div class="gantt-tracks">
+            <div class="gantt-grid-bg">${hours.map(() => '<div></div>').join('')}</div>
+            ${nowPct >= 0 ? `<div class="gantt-now" style="left:${nowPct.toFixed(2)}%" title="当前时间 ${fmtHM(nowMin)}"></div>` : ''}
+            ${lanesBodyHtml}
+          </div>
+        </div>
+      </div>
+    </div>
+    ${detailHtml}
+    ${deferredHtml}
+  `;
+}
 /* ---------- 渲染 ---------- */
 function aiOn() { return S.sort === 'ai' && S.rank.ids.some(id => S.todos.some(t => t.id === id && t.status !== 'done')); }
 function orderActive(list) {
@@ -755,7 +1144,7 @@ async function toggle(id) {
 
 function bind() {
   document.title = cfg.APP_NAME; $('gateTitle').textContent = cfg.APP_NAME;
-  $('sendBtn').innerHTML = SVG.send; $('focusIcon').innerHTML = SVG.spark;
+  $('sendBtn').innerHTML = SVG.send; $('focusIcon').innerHTML = SVG.spark; $('ganttIcon').innerHTML = SVG.gantt;
 
   $('input').addEventListener('input', () => { growInput(); syncSend(); });
   $('input').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (!e.shiftKey && !('ontouchstart' in window))) && !e.isComposing) { e.preventDefault(); handleCommand(); } });
@@ -768,6 +1157,29 @@ function bind() {
     try { await runUndo(u); render(); toast('已撤销 AI 的改动'); } catch (e) { toast('撤销失败：' + e.message); }
   };
   $('focusBtn').onclick = handleFocus;
+  $('ganttBtn').onclick = () => openGanttModal(false);
+  $('ganttRefreshBtn').onclick = () => openGanttModal(true);
+  $('ganttCloseBtn').onclick = closeGanttModal;
+  $('ganttMask').addEventListener('click', e => { if (e.target === $('ganttMask')) closeGanttModal(); });
+  $('ganttBody').addEventListener('click', async e => {
+    const bar = e.target.closest('[data-g-bar]');
+    if (bar) { S.ganttSel = bar.dataset.gBar; renderGanttModal(); return; }
+    const flt = e.target.closest('[data-g-filter]');
+    if (flt) { S.ganttFilter = S.ganttFilter === flt.dataset.gFilter ? '' : flt.dataset.gFilter; renderGanttModal(); return; }
+    const cp = e.target.closest('[data-g-copy]');
+    if (cp) {
+      const t = S.gantt?.tasks?.find(x => x.id === cp.dataset.gCopy);
+      if (t && t.copy_text) {
+        try { await navigator.clipboard.writeText(t.copy_text); toast('已复制到剪贴板'); }
+        catch { toast('请长按选中文本复制'); }
+      }
+      return;
+    }
+    const tg = e.target.closest('[data-g-toggle]');
+    if (tg) { await toggle(tg.dataset.gToggle); renderGanttModal(); return; }
+    const ed = e.target.closest('[data-g-edit]');
+    if (ed) { const t = S.todos.find(x => x.id === ed.dataset.gEdit); if (t) { closeGanttModal(); openSheet(t); } return; }
+  });
   $('syncRow').onclick = () => fetchTodos(false);
 
   $('stats').addEventListener('click', e => {
@@ -799,7 +1211,12 @@ function bind() {
 
   $('sheetCancel').onclick = closeSheet;
   $('sheetMask').addEventListener('click', e => { if (e.target === $('sheetMask')) closeSheet(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetMask').hidden) closeSheet(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!$('sheetMask').hidden) closeSheet();
+      else if (!$('ganttMask').hidden) closeGanttModal();
+    }
+  });
   $('fCat').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.f.category = b.dataset.v; syncSheet(); } });
   $('fStatus').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.f.status = b.dataset.v; syncSheet(); } });
   $('fPri').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.f.priority = b.dataset.v; syncSheet(); } });
